@@ -4637,52 +4637,46 @@ and Value_binding : sig
     -> t
 end = struct
   let layout ?preceeding ~keyword ~params ?constraint_ ?rhs bound in_kw =
-    let keyword, pre_nest = Preceeding.group_with preceeding (group keyword) in
+    let keyword = group keyword in
     let bindings =
-      let main = keyword ^^ group (break 1 ^^ pre_nest @@ nest 2 bound) in
+      let main = keyword ^^ group (break 1 ^^ nest 2 bound) in
       match params with
       | [] -> main
-      | _ ->
-        group
-          (main
-           ^/^ separate_map (break 1) (fun p -> pre_nest @@ nest 2 p) params)
+      | _ -> group (main ^/^ separate_map (break 1) (nest 2) params)
     in
-    match constraint_, rhs with
-    (* let-punned *)
-    | None, None -> group (bindings ^?^ pre_nest in_kw)
-    | Some doc, None -> group (bindings ^/^ pre_nest (nest 2 doc ^?^ in_kw))
-    (* constraint-less *)
-    | None, Some Layout_module_binding.Single_part { equal_or_colon; body } ->
-      group
-        (group (bindings ^/^ pre_nest @@ nest 2 equal_or_colon)
-         ^/^ pre_nest (nest 2 body)
-         ^?^ pre_nest in_kw)
-    | None, Some Three_parts { equal_or_colon = equal; start; main; stop } ->
-      let bindings_and_main =
-        group (bindings ^/^ pre_nest @@ nest 2 (group (equal ^/^ start)))
-        ^/^ pre_nest
-        @@ nest 2 main
-      in
-      group (group bindings_and_main ^?^ pre_nest (stop ^?^ in_kw))
-    (* constraint and body *)
-    | Some typ, Some Single_part { equal_or_colon = equal; body = exp } ->
-      group
-        (group
-           (group (bindings ^/^ pre_nest @@ nest 2 typ)
-            ^/^ pre_nest
-            @@ nest 2 equal)
-         ^/^ pre_nest (nest 2 exp)
-         ^?^ pre_nest in_kw)
-    | Some doc, Some Three_parts { equal_or_colon = equal; start; main; stop }
-      ->
-      let bindings_cstr_main =
+    let binding =
+      match constraint_, rhs with
+      (* let-punned *)
+      | None, None -> group (bindings ^?^ in_kw)
+      | Some doc, None -> group (bindings ^/^ (nest 2 doc ^?^ in_kw))
+      (* constraint-less *)
+      | None, Some Layout_module_binding.Single_part { equal_or_colon; body } ->
         group
-          (group (bindings ^/^ pre_nest @@ nest 2 doc)
-           ^/^ pre_nest (nest 2 @@ group (equal ^/^ start)))
-        ^/^ pre_nest
-        @@ nest 2 main
-      in
-      group (group bindings_cstr_main ^?^ pre_nest stop ^?^ pre_nest in_kw)
+          (group (bindings ^/^ nest 2 equal_or_colon) ^/^ nest 2 body ^?^ in_kw)
+      | None, Some Three_parts { equal_or_colon = equal; start; main; stop } ->
+        let bindings_and_main =
+          group (bindings ^/^ nest 2 (group (equal ^/^ start))) ^/^ nest 2 main
+        in
+        group (group bindings_and_main ^?^ stop ^?^ in_kw)
+      (* constraint and body *)
+      | Some typ, Some Single_part { equal_or_colon = equal; body = exp } ->
+        group
+          (group (group (bindings ^/^ nest 2 typ) ^/^ nest 2 equal)
+           ^/^ nest 2 exp
+           ^?^ in_kw)
+      | Some doc, Some Three_parts { equal_or_colon = equal; start; main; stop }
+        ->
+        let bindings_cstr_main =
+          group
+            (group (bindings ^/^ nest 2 doc)
+             ^/^ nest 2 (group (equal ^/^ start)))
+          ^/^ nest 2 main
+        in
+        group (group bindings_cstr_main ^?^ stop ^?^ in_kw)
+    in
+    (* What preceeds the binding (and comments after it) is grouped with the
+       whole binding, so that it doesn't affect how the binding is laid out. *)
+    fst (Preceeding.group_with preceeding binding)
   ;;
 
   let rhs e =

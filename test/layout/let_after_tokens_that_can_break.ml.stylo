@@ -8,17 +8,15 @@ let x =
 
 let x =
   f
-    ((* a comment which is long enough to need its own line, or even two of them *) let
-       some_variable
-       =
-       compute_the_value_of some_argument
-     in
+    ((* a comment which is long enough to need its own line, or even two of them *)
+     let some_variable = compute_the_value_of some_argument in
      use some_variable)
 ;;
 
 let x =
   f
-    ((* a comment *) let some_variable =
+    ((* a comment *)
+     let some_variable =
        compute_the_value_of some_argument_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b
      in
      use some_variable)
@@ -27,10 +25,7 @@ let x =
 let x =
   [ (* a comment which is long enough to need its own line, or even two of them, like here
        *)
-    (let some_variable
-       =
-       compute_the_value_of some_argument
-     in
+    (let some_variable = compute_the_value_of some_argument in
      use some_variable)
   ]
 ;;
@@ -39,10 +34,7 @@ let x =
   foo
   + (* a comment which is long enough to need its own line, or even two of them, like here
        *)
-    (let some_variable
-       =
-       compute_the_value_of some_argument
-     in
+    (let some_variable = compute_the_value_of some_argument in
      use some_variable)
 ;;
 
@@ -50,10 +42,7 @@ let x =
   foo
   :: (* a comment which is long enough to need its own line, or even two of them, like
         here *)
-     (let some_variable
-        =
-        compute_the_value_of some_argument
-      in
+     (let some_variable = compute_the_value_of some_argument in
       use some_variable)
 ;;
 
@@ -106,7 +95,8 @@ let x =
 ;;
 
 let x =
-  [ (let some_variable =
+  [
+    (let some_variable =
        compute_the_value_of
          some_argument_aaaaaaaaaaaaaaaaaaa
          some_other_argument_bbbbbbbbbbbbbbb
@@ -117,7 +107,8 @@ let x =
 
 let x =
   foo
-  + (let some_variable =
+  +
+    (let some_variable =
        compute_the_value_of
          some_argument_aaaaaaaaaaaaaaaaaaa
          some_other_argument_bbbbbbbbbbbbbbb
@@ -127,7 +118,8 @@ let x =
 
 let x =
   foo
-  :: (let some_variable =
+  ::
+     (let some_variable =
         compute_the_value_of
           some_argument_aaaaaaaaaaaaaaaaaaa
           some_other_argument_bbbbbbbbbbbbbbb
@@ -148,7 +140,8 @@ let x =
 
 let x =
   foo
-  :: (let some_function some_param =
+  ::
+     (let some_function some_param =
         match some_param with
         | A -> a
         | B -> b
@@ -158,7 +151,8 @@ let x =
 
 let x =
   foo
-  + (let some_function some_param =
+  +
+    (let some_function some_param =
        match some_param with
        | A -> a
        | B -> b
@@ -177,7 +171,8 @@ let x =
 ;;
 
 let x =
-  if (let some_function some_param =
+  if
+     (let some_function some_param =
         match some_param with
         | A -> a
         | B -> b
