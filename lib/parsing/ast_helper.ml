@@ -130,7 +130,6 @@ module Typ = struct
   let any ?loc ?attrs ~tokens a = mk ?loc ?attrs ~tokens (Ptyp_any a)
 
   let var ?loc ?attrs ~tokens a b = mk ?loc ?attrs ~tokens (Ptyp_var (a, b))
-  ;;
   (* let arrow ?loc ?attrs ~tokens a b c d e = mk ?loc ?attrs ~tokens
      (Ptyp_arrow (a, b, c, d, e)) *)
 
@@ -161,7 +160,6 @@ module Typ = struct
   ;;
 
   let poly ?loc ?attrs ~tokens a b = mk ?loc ?attrs ~tokens (Ptyp_poly (a, b))
-  ;;
   (* let package ?loc ?attrs ~tokens a b = let pkg =
      [{ ppt_ext_attr = None; ppt_name = a; ppt_eqs = b }] in mk ?loc ?attrs
      ~tokens (Ptyp_package pkg) *)

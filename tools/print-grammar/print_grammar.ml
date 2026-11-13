@@ -233,7 +233,6 @@ let rec lift_parameter param =
 and lift_producer prod = lift_parameter (Producer.symbol prod)
 
 and lift_branch branch = List.map lift_producer (Branch.producers branch)
-;;
 
 let lift_rule rule =
   (Rule.parameters rule, List.map lift_branch (Rule.branches rule))

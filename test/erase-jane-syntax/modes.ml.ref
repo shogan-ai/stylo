@@ -46,7 +46,6 @@ module Let_bindings = struct
   and y = y
 
   and z : typ = z
-  ;;
 
   let () =
     let x = y in

@@ -107,17 +107,21 @@ let pp_keeping_semi pp_item =
     match items, cont with
     | [], _ -> doc, cont
     | item :: items, Child_followed_by tokens ->
-      let item = pp_item item in
       let last = items = [] in
       (match advance_tokens tokens with
        | Semi_followed_by (false, tokens) ->
-         let item = item ^/^ Syntax.semisemi in
+         let item = pp_item None item ^/^ Syntax.semisemi in
          perhaps_semi (add_item last doc item) items tokens
        | Semi_followed_by (true, tokens) ->
+         (* [pp_item] decides which part of the item must be flat for the [;;]
+            to vanish: docstrings around a binding don't count. *)
          let flatness = flatness_tracker () in
-         let item = item ^^ opt_semisemi_doc (Condition.flat flatness) in
-         perhaps_semi (add_item ~flatness last doc item) items tokens
-       | cont -> expect_item (add_item last doc item) items cont)
+         let item =
+           pp_item (Some flatness) item
+           ^^ opt_semisemi_doc (Condition.flat flatness)
+         in
+         perhaps_semi (add_item last doc item) items tokens
+       | cont -> expect_item (add_item last doc (pp_item None item)) items cont)
     | _ -> assert false
   in
   perhaps_semi
@@ -152,7 +156,7 @@ let pp_grouped_keeping_semi pp_item groups tokens =
   | tokens, [] ->
     (* Here we have an empty struct/sig with potential semis. This code could be
        simplified for the special case, but meh. *)
-    (match pp_keeping_semi Fun.id empty [] tokens with
+    (match pp_keeping_semi (fun _ x -> x) empty [] tokens with
      | doc, Done -> doc
      | _ -> assert false)
   | _ -> assert false

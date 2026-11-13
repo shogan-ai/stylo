@@ -3643,7 +3643,7 @@ end = struct
     | Psig_jkind jd -> Jkind_declaration.pp jd
   ;;
 
-  let pp_item it = pp_item_desc it.psig_desc
+  let pp_item _flatness it = pp_item_desc it.psig_desc
 
   let pp_keeping_semi { psg_modalities; psg_items; psg_tokens; psg_loc = _ } =
     let items_tokens =
@@ -4114,13 +4114,14 @@ and Structure : sig
   val pp_parts : attributes -> structure -> t * t * t
   val pp_implementation : structure -> t
 end = struct
-  let pp_item item =
+  let pp_item flatness item =
     match item.pstr_desc with
     | Pstr_eval (e, attrs) ->
       Attribute.attach ~item:true ~attrs (Expression.pp e)
     | Pstr_value (rf, vbs) ->
       (* FIXME: factorize Pexp_let *)
       Value_binding.pp_list
+        ?flatness
         ~item:true
         ~add_in:false
         vbs
@@ -4409,8 +4410,11 @@ end = struct
 end
 
 and Value_binding : sig
+  (** [flatness] tracks whether the last binding, without its docstrings, fits
+      on one line. *)
   val pp_list
     :  ?preceeding:Preceeding.t
+    -> ?flatness:flatness
     -> ?item:bool
     -> add_in:bool
     -> start:t list
@@ -4419,6 +4423,7 @@ and Value_binding : sig
 
   val pp
     :  ?preceeding:Preceeding.t
+    -> ?flatness:flatness
     -> ?item:bool
     -> add_in:bool
     -> start:t list
@@ -4499,6 +4504,7 @@ end = struct
 
   let pp
     ?preceeding
+    ?flatness
     ?(item = false)
     ~add_in
     ~start
@@ -4563,13 +4569,15 @@ end = struct
       ?rhs:(Option.map rhs pvb_expr)
       in_kw
     |> Attribute.attach ~item ~attrs
+    |> (fun d -> if Option.is_some flatness then group ?flatness d else d)
     |> Doc.attach ~text:pvb_pre_text ?pre_doc:pvb_pre_doc ?post_doc:pvb_post_doc
   ;;
 
-  let pp_ands ?(extra_nest = Fun.id) ~add_in ~item ~sep bindings =
+  let pp_ands ?(extra_nest = Fun.id) ?flatness ~add_in ~item ~sep bindings =
     let rec aux = function
       | [] -> assert false
-      | [ it ] -> extra_nest @@ group (pp ~item ~add_in ~start:[ S.and_ ] it)
+      | [ it ] ->
+        extra_nest @@ group (pp ?flatness ~item ~add_in ~start:[ S.and_ ] it)
       | it :: its ->
         extra_nest (group (pp ~item ~add_in:false ~start:[ S.and_ ] it))
         ^^ sep
@@ -4578,9 +4586,9 @@ end = struct
     aux bindings
   ;;
 
-  let pp_list ?preceeding ?(item = false) ~add_in ~start = function
+  let pp_list ?preceeding ?flatness ?(item = false) ~add_in ~start = function
     | [] -> empty
-    | [ x ] -> pp ?preceeding ~item ~add_in ~start x
+    | [ x ] -> pp ?preceeding ?flatness ~item ~add_in ~start x
     | x :: xs ->
       let sep = if item then softline ^^ softline else softest_line in
       let extra_nest =
@@ -4588,7 +4596,7 @@ end = struct
       in
       group (pp ?preceeding ~add_in:false ~item ~start x)
       ^^ sep
-      ^^ pp_ands ?extra_nest ~add_in ~item ~sep xs
+      ^^ pp_ands ?extra_nest ?flatness ~add_in ~item ~sep xs
   ;;
 end
 
@@ -4697,7 +4705,6 @@ end = struct
     | Pjk_parens jkd -> parens (pp_desc jkd)
 
   and pp jk = pp_desc jk.pjka_desc
-  ;;
 
   let pp jk = group (pp jk)
 end
@@ -4749,7 +4756,9 @@ module Toplevel = struct
     | Some arg -> group (name ^/^ nest 2 (directive_argument arg))
   ;;
 
-  let pp_phrase = function
+  (* The [;;] of a toplevel script are never optional, so there is no flatness
+     to track. *)
+  let pp_phrase _flatness = function
     | Ptop_dir dir -> directive dir
     | Ptop_def str -> Structure.pp_implementation str
   ;;

@@ -69,7 +69,6 @@ let a = choose_pt true (~y:6, ~x:5)
 let rec a = (1, ~lbl:b)
 
 and b = (2, ~lbl:a)
-;;
 
 let rec l = (~lbl:5, ~lbl2:10) :: l
 
