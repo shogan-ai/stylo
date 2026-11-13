@@ -5,7 +5,6 @@ open Ocaml_syntax
 (**/**)
 
 module Odoc : sig
-
   (** Set by the style (bin/main.ml) to the pipeline's code block formatter. *)
   val process_ocaml_block : (string -> Document.t option) ref
 end

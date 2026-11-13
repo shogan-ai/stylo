@@ -88,7 +88,6 @@ module type T =
   type u]
 
 module type T = sig
-
   (** cmt *)
   type t
 end

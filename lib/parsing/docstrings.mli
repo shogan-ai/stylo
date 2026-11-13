@@ -148,7 +148,6 @@ val rhs_post_extra_text : int -> text
 val rhs_post_text : int -> text
 
 module WithMenhir : sig
-
   (** Fetch the item documentation for the current symbol. This also marks this
       documentation (for ambiguity warnings). *)
   val symbol_docs

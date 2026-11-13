@@ -2569,7 +2569,6 @@ end = struct
 end
 
 and Function_body : sig
-
   (** [pp_parts (Pfunction_cases _)] is ["function", cases]
       [pp_parts (Pfunction_body e)] is [<empty>, e] *)
   val pp_parts : ?preceeding:Preceeding.t -> function_body -> t * t

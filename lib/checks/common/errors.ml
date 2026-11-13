@@ -1,4 +1,3 @@
-
 (** The parser which reported the error: either stylo's own, or the one of the
     reference checker passed to the pipeline. *)
 type parser =

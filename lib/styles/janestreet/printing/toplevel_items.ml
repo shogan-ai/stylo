@@ -14,11 +14,41 @@ let end_of_body_hint () =
   snd (flush_hint ~ws_before:(softline ^^ softline) ~ws_after:empty)
 ;;
 
+(* Removes the [softline]s at the start of [doc] (e.g. the blank line before a
+   docstring), up to its first token. The second component says whether [doc]
+   has no token.
+
+   N.B. this is hackish / distasteful... but the easiest way to solve the
+   "issue" for now. *)
+let rec drop_leading_softlines doc =
+  match doc with
+  | Whitespace { value = Line_break Soft; _ } -> empty, true
+  | Empty -> doc, true
+  | Cat (_, a, b) ->
+    let a, a_is_blank = drop_leading_softlines a in
+    if a_is_blank
+    then (
+      let b, b_is_blank = drop_leading_softlines b in
+      a ^^ b, b_is_blank)
+    else a ^^ b, false
+  | Nest (_, i, vanish, d) ->
+    let d, is_blank = drop_leading_softlines d in
+    nest ~vanish i d, is_blank
+  | Group (_, margin, flatness, d) ->
+    let d, is_blank = drop_leading_softlines d in
+    group ~margin ?flatness d, is_blank
+  | Whitespace _ | Token _ | Comment _ | Directive _ | Comments_flushing_hint _
+    -> doc, false
+;;
+
 let add_item ?flatness last_in_group doc item =
   let post_break = if last_in_group then empty else break 0 in
   match doc with
   | Empty ->
     let _, hint = flush_hint ~ws_before:empty ~ws_after:softline in
+    (* Nothing precedes the first item of a group: no blank line before it.
+       Groups are separated by blank lines by [separate_groups]. *)
+    let item = fst (drop_leading_softlines item) in
     hint ^^ group ?flatness (item ^^ post_break)
   | _ ->
     let comments_inserted, hint =

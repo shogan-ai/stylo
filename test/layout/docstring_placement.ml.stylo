@@ -1,5 +1,4 @@
 module _ : sig
-
   (** x ds *)
   val x : int
 
@@ -74,7 +73,6 @@ module _ : sig
       method m : int -> int
     end
 end = struct
-
   (** x ds *)
   let x = 3
 

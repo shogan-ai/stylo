@@ -57,7 +57,6 @@ val is_comment : elt -> bool
 val is_token : ?which:token -> elt -> bool
 
 module Seq : sig
-
   (** [split ~on:tok tokens] splits [tokens] just before the first occurence of
       [tok] *)
   val split : on:token -> seq -> seq * seq
