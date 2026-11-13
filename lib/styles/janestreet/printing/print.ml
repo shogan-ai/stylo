@@ -1395,8 +1395,19 @@ end = struct
     | Pexp_let (mf, rf, vbs, body) -> pp_let ~preceeding mf rf vbs body
     | Pexp_function _ -> pp_function ~preceeding exp
     | Pexp_prefix_apply (op, arg) ->
-      let op, pre_nest = Preceeding.group_with preceeding (pp_op op) in
-      op ^^ opt_space_then_pp ~extra_nest:pre_nest arg
+      let op_doc = pp_op op in
+      let op_req = requirement op_doc in
+      let op_doc, pre_nest = Preceeding.group_with preceeding op_doc in
+      let extra_nest =
+        match arg.pexp_desc with
+        | Pexp_constant { pconst_desc = Pconst_string (_, _, None); _ } ->
+          (* The continuation lines of a string literal line up with its first
+             character, as in [!"..."] format strings. *)
+          let width = Requirement.to_int op_req in
+          fun d -> pre_nest (nest width d)
+        | _ -> pre_nest
+      in
+      op_doc ^^ opt_space_then_pp ~extra_nest arg
     | Pexp_add_or_sub (op, arg) ->
       let op, pre_nest = Preceeding.group_with preceeding (string op) in
       op ^^ opt_space_then_pp ~extra_nest:pre_nest arg
