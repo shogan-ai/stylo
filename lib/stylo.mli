@@ -24,12 +24,12 @@ module Check : sig
   module Options : sig
     type t =
       { same_ast : bool
-           (** the output parses back to the same tree as the input *)
+      (** the output parses back to the same tree as the input *)
       ; retokenisation : bool
-           (** the tokens retrieved from the CST are in the same order as in the
-               source *)
+      (** the tokens retrieved from the CST are in the same order as in the
+          source *)
       ; normalization_kept_comments : bool
-           (** normalisation didn't drop any comment *)
+      (** normalisation didn't drop any comment *)
       }
 
     val none : t

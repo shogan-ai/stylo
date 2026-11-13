@@ -34,7 +34,6 @@ type t =
   ; ds_loc : Location.t
   ; ds_id : int ref
   ; (* starts at [-1], is set when the ds gets attached. *)
-    mutable ds_attached :
-      ds_attached
+    mutable ds_attached : ds_attached
   ; mutable ds_associated : ds_associated
   }

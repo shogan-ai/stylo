@@ -661,11 +661,11 @@ and type_constraint =
 (** See the comment on {{!expression_desc.Pexp_function}[Pexp_function]}. *)
 and function_constraint =
   { ret_mode_annotations : modes
-       (** The mode annotation placed on a function's body, e.g.
-           [let f x : int -> int @@ local = ...]. This field constrains the mode
-           of function's body. *)
+  (** The mode annotation placed on a function's body, e.g.
+      [let f x : int -> int @@ local = ...]. This field constrains the mode of
+      function's body. *)
   ; ret_type_constraint : type_constraint option
-       (** The type constraint placed on a function's body. *)
+  (** The type constraint placed on a function's body. *)
   }
 and block_access =
   | Baccess_field of Longident.t loc (** [.foo] *)
@@ -699,7 +699,7 @@ and comprehension_clause =
 and comprehension =
   { pcomp_body : expression (** The body/generator of the comprehension *)
   ; pcomp_clauses : comprehension_clause list
-       (** The clauses of the comprehension; must be nonempty *)
+  (** The clauses of the comprehension; must be nonempty *)
   ; pcomp_tokens : Tokens.seq
   ; pcomp_loc : Location.t
   }
@@ -771,7 +771,7 @@ and type_declaration =
   ; ptype_manifest : core_type option (** represents [= T] *)
   ; ptype_kind : type_kind
   ; ptype_cstrs : ptype_constraint list
-       (** [... constraint T1=T1'  ... constraint Tn=Tn'] *)
+  (** [... constraint T1=T1'  ... constraint Tn=Tn'] *)
   ; ptype_attributes : attributes (** [... [\@\@id1] [\@\@id2]] *)
   ; ptype_post_doc : doc option
   ; ptype_loc : Location.t
@@ -806,7 +806,7 @@ and label_declaration =
 and constructor_declaration =
   { pcd_name : Longident.str_or_op loc
   ; pcd_vars : bound_ty_var list
-       (** jkind annotations are [C : ('a : kind1) ('a2 : kind2). ...] *)
+  (** jkind annotations are [C : ('a : kind1) ('a2 : kind2). ...] *)
   ; pcd_args : constructor_arguments
   ; pcd_res : core_type option
   ; pcd_loc : Location.t

@@ -7,13 +7,13 @@ open Checks
 
 type options =
   { syntax_quotations : bool
-       (** whether the upstream lexer enables quotations by default *)
+  (** whether the upstream lexer enables quotations by default *)
   ; erase_jane_syntax : bool
-       (** whether Jane Street syntax should be erased from the input's AST
-           before comparing it with the output's *)
+  (** whether Jane Street syntax should be erased from the input's AST before
+      comparing it with the output's *)
   ; debug : bool
-       (** dump the ASTs next to the input file when they differ, and the output
-           when it doesn't parse *)
+  (** dump the ASTs next to the input file when they differ, and the output when
+      it doesn't parse *)
   }
 
 (** An AST as produced by the upstream OxCaml parser. *)

@@ -2936,21 +2936,25 @@ end = struct
       | Immutable, true -> S.global__
       | Mutable, true -> assert false
     in
-    let fld_name_colon, pre_nest =
-      Preceeding.group_with
-        preceeding
-        (group @@ mut_or_glob ^?^ string pld_name.txt ^/^ S.colon)
+    let fld_name_colon =
+      group @@ mut_or_glob ^?^ string pld_name.txt ^/^ S.colon
     in
     let typ_and_modalities =
       Core_type.pp pld_type |> with_modalities ~modalities:pld_modalities
     in
-    group (fld_name_colon ^/^ pre_nest @@ nest 2 typ_and_modalities)
-    ^?^ pre_nest
-    @@ nest
-         3 (* oxcamlformat indents by 3 instead of 2 here, why? *)
-         (group
-            (group (Attribute.pp_list pld_attributes)
-             ^?^ optional Doc.pp pld_doc))
+    (* The whole field goes in the group of the preceeding [{] or [;], so that
+       comments after those don't affect the field's layout. *)
+    let field, _ =
+      Preceeding.group_with
+        preceeding
+        (group
+           ((* Attributes on a line of their own line up with the field name. *)
+            group
+              (fld_name_colon ^/^ nest 2 typ_and_modalities)
+            ^?^ Attribute.pp_list pld_attributes))
+    in
+    (* A docstring that doesn't fit after the field lines up with the [;]. *)
+    group (field ^?^ optional Doc.pp pld_doc)
   ;;
 
   let pp_decl ?(unboxed = false) lbls =
@@ -2960,7 +2964,9 @@ end = struct
           let next_tok =
             if List.exists is_semi lbl.pld_tokens then S.semi else empty
           in
-          let preceeding = Preceeding.spaced preceding_tok ~indent:2 in
+          let preceeding =
+            Preceeding.mk preceding_tok nbsp ~indent:2 ~after_comments:hardline
+          in
           next_tok, group (pp_field ~preceeding lbl))
         (if unboxed then S.hash_lbrace else S.lbrace)
         lbls

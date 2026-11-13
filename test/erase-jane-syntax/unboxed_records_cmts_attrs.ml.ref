@@ -72,12 +72,14 @@ type t =
 
 (* Comments around types *)
 type t =
-  { (* baz *) x : int
+  { (* baz *)
+    x : int
   ; y : bool
   }
 
 type t =
-  { (* baz *) x : int
+  { (* baz *)
+    x : int
   ; y : bool
   }
 
@@ -98,7 +100,8 @@ type t =
 
 type t =
   { x : int
-  ; (* baz *) y : bool
+  ; (* baz *)
+    y : bool
   }
 
 type t =

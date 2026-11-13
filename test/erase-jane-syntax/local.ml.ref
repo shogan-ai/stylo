@@ -127,7 +127,11 @@ let f
 type 'a r =
   { mutable a : 'a
   ; b : 'a
-  ; (* a *) (* b *) (* c *) (* d *) c : ('a [@globalized])
+  ; (* a *)
+    (* b *)
+    (* c *)
+    (* d *)
+    c : ('a [@globalized])
   }
 
 type 'a r =

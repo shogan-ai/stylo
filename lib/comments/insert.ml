@@ -126,28 +126,26 @@ type special_space_treatement =
 
 type state =
   { space_handling : special_space_treatement
-       (** Whether a space should be inserted before the next leaf node (token
-           or comment).
+  (** Whether a space should be inserted before the next leaf node (token or
+      comment).
 
-           This flag is set when a comment is inserted, and it is reset when a
-           space is inserted (either manually, or because we encountered a
-           [Whitespace] node). *)
+      This flag is set when a comment is inserted, and it is reset when a space
+      is inserted (either manually, or because we encountered a [Whitespace]
+      node). *)
   ; at_end_of_a_group : bool
-       (** This is [true] for the rightmost branch under a [Group] node. In that
-           situation we delay comment insertion: appending at the end of a group
-           might make it non flat. *)
+  (** This is [true] for the rightmost branch under a [Group] node. In that
+      situation we delay comment insertion: appending at the end of a group
+      might make it non flat. *)
   ; next_is_pulling_flush_hint : bool
-       (** [true] if the the next leaf is a [Comments_flushing_hint fh] which
-           pulls comments that would otherwise be attached to the token
-           preceeding it. *)
+  (** [true] if the the next leaf is a [Comments_flushing_hint fh] which pulls
+      comments that would otherwise be attached to the token preceeding it. *)
   ; pending_nest : (int * Doc.Condition.t) option
-       (** When [at_end_of_a_group], the outermost [Nest] entered since the
-           start of the rightmost branch of the outermost such group. [None]
-           otherwise. *)
+  (** When [at_end_of_a_group], the outermost [Nest] entered since the start of
+      the rightmost branch of the outermost such group. [None] otherwise. *)
   ; delayed_nest : (int * Doc.Condition.t) option
-       (** [pending_nest] at the last token. Comments attached to that token
-           whose insertion was delayed until we left some groups get wrapped in
-           this nest (cf [wrap_in_nest]). *)
+  (** [pending_nest] at the last token. Comments attached to that token whose
+      insertion was delayed until we left some groups get wrapped in this nest
+      (cf [wrap_in_nest]). *)
   }
 
 let init_state =

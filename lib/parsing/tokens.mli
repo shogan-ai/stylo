@@ -24,12 +24,12 @@ type comment =
   { text : string
   ; attachement : attachment
   ; blank_line_before : bool
-       (** whether the comment is preceded by a blank line in the source *)
+  (** whether the comment is preceded by a blank line in the source *)
   ; blank_line_after : bool
-       (** whether the comment is followed by a blank line in the source *)
+  (** whether the comment is followed by a blank line in the source *)
   ; corresponding_document_id : int ref
-       (** this is used by {!Insert_comments} to not duplicate comments that
-           were already explicitely inserted (e.g. docstrings). *)
+  (** this is used by {!Insert_comments} to not duplicate comments that were
+      already explicitely inserted (e.g. docstrings). *)
   }
 
 type desc =
