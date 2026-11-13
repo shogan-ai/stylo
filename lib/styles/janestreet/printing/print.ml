@@ -1145,6 +1145,17 @@ end = struct
         flatness
         ~attrs:pat.ppat_attributes
         pats
+    | Ppat_or _ when not optional ->
+      (* Like ocamlformat:
+         {v
+           ( A
+           | B )
+         v} *)
+      let space () = vanishing_whitespace (Condition.flat flatness) nbsp in
+      let before, pre_nest =
+        Preceeding.(preceeding + tight (S.lparen ^^ space ()) ~indent:0)
+      in
+      pp ~preceeding:before pat ^^ pre_nest (space () ^^ S.rparen)
     | _ ->
       let before, after =
         (* No break? *)
@@ -1335,9 +1346,9 @@ end = struct
     | Pexp_record_unboxed_product _
     | Pexp_constant
         { pconst_desc =
-            (Pconst_unboxed_float _
-             | Pconst_unboxed_integer _
-             | Pconst_untagged_char _)
+            ( Pconst_unboxed_float _
+            | Pconst_unboxed_integer _
+            | Pconst_untagged_char _ )
         ; _
         }
     (* And before < or $ *)

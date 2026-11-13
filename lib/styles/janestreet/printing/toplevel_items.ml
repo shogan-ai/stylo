@@ -190,25 +190,25 @@ module Struct = struct
     | Pstr_docstring _, Pstr_docstring _
     | Pstr_attribute _, Pstr_attribute _ -> true
     | (* Keeping this match non-fragile to better track language updates. *)
-      ( (Pstr_eval
-           _
+      ( ( Pstr_eval
+          _
       (* never grouping those *)
-         | Pstr_value _
-         | Pstr_primitive _
-         | Pstr_type _
-         | Pstr_typext _
-         | Pstr_exception _
-         | Pstr_module _
-         | Pstr_recmodule _
-         | Pstr_modtype _
-         | Pstr_open _
-         | Pstr_class _
-         | Pstr_class_type _
-         | Pstr_include _
-         | Pstr_attribute _
-         | Pstr_extension _
-         | Pstr_jkind _
-         | Pstr_docstring _)
+        | Pstr_value _
+        | Pstr_primitive _
+        | Pstr_type _
+        | Pstr_typext _
+        | Pstr_exception _
+        | Pstr_module _
+        | Pstr_recmodule _
+        | Pstr_modtype _
+        | Pstr_open _
+        | Pstr_class _
+        | Pstr_class_type _
+        | Pstr_include _
+        | Pstr_attribute _
+        | Pstr_extension _
+        | Pstr_jkind _
+        | Pstr_docstring _ )
       , _ ) -> false
   ;;
 
@@ -232,16 +232,16 @@ module Sig = struct
     | (Psig_type _ | Psig_typesubst _), (Psig_type _ | Psig_typesubst _)
     | Psig_typext _, Psig_typext _
     | Psig_exception _, Psig_exception _
-    | ( (Psig_module _
-         | Psig_modsubst _
-         | Psig_recmodule _
-         | Psig_open _
-         | Psig_include _)
-      , (Psig_module _
-         | Psig_modsubst _
-         | Psig_recmodule _
-         | Psig_open _
-         | Psig_include _) )
+    | ( ( Psig_module _
+        | Psig_modsubst _
+        | Psig_recmodule _
+        | Psig_open _
+        | Psig_include _ )
+      , ( Psig_module _
+        | Psig_modsubst _
+        | Psig_recmodule _
+        | Psig_open _
+        | Psig_include _ ) )
     | ( (Psig_modtype _ | Psig_modtypesubst _)
       , (Psig_modtype _ | Psig_modtypesubst _) )
     | Psig_class _, Psig_class _
@@ -251,25 +251,25 @@ module Sig = struct
     | Psig_docstring _, Psig_docstring _
     | Psig_attribute _, Psig_attribute _ -> true
     | (* Keeping this match non-fragile to better track language updates. *)
-      ( (Psig_value
-           _
-         | Psig_type _
-         | Psig_typesubst _
-         | Psig_typext _
-         | Psig_exception _
-         | Psig_module _
-         | Psig_modsubst _
-         | Psig_recmodule _
-         | Psig_modtype _
-         | Psig_modtypesubst _
-         | Psig_open _
-         | Psig_class _
-         | Psig_class_type _
-         | Psig_include _
-         | Psig_attribute _
-         | Psig_extension _
-         | Psig_jkind _
-         | Psig_docstring _)
+      ( ( Psig_value
+          _
+        | Psig_type _
+        | Psig_typesubst _
+        | Psig_typext _
+        | Psig_exception _
+        | Psig_module _
+        | Psig_modsubst _
+        | Psig_recmodule _
+        | Psig_modtype _
+        | Psig_modtypesubst _
+        | Psig_open _
+        | Psig_class _
+        | Psig_class_type _
+        | Psig_include _
+        | Psig_attribute _
+        | Psig_extension _
+        | Psig_jkind _
+        | Psig_docstring _ )
       , _ ) -> false
   ;;
 

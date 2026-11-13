@@ -139,13 +139,13 @@ module Odoc = struct
         let g, gs = aux rest in
         [], g :: gs
       | { Loc.value =
-            (`Word _
-             | `Code_span _
-             | `Raw_markup _
-             | `Styled _
-             | `Reference _
-             | `Link _
-             | `Math_span _) as elt
+            ( `Word _
+            | `Code_span _
+            | `Raw_markup _
+            | `Styled _
+            | `Reference _
+            | `Link _
+            | `Math_span _ ) as elt
         ; _
         }
         :: rest ->
