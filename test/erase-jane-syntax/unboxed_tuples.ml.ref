@@ -318,29 +318,19 @@ let _ =
 
 type t =
   t
-  *
-  (abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz)
+  * (abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz)
 
 type t =
   t
-  *
-  (abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz
-   *
-   abcdefghijklmnopqrstuvwxyz)
+  * (abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz
+     * abcdefghijklmnopqrstuvwxyz)
 
 let x =
   match foo with

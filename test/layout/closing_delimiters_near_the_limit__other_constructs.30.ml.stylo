@@ -203,8 +203,7 @@ type t =
 
 type t =
   #(int
-  *
-  aaaaaaaaaaaaaaaaaaaa)
+  * aaaaaaaaaaaaaaaaaaaa)
 
 type t = #(int * aaaa (* c *))
 
@@ -216,8 +215,7 @@ type t =
 
 type t =
   #(int
-  *
-  aaaaaaaaaaaa (* c *))
+  * aaaaaaaaaaaa (* c *))
 
 type t = int as ('aaa : value)
 

@@ -891,13 +891,17 @@ end = struct
         lbl ^^ pre_nest (pp ct)
     in
     let pre_nest = Preceeding.implied_nest preceeding in
+    (* Like ocamlformat, a [*] starts a line and is followed by its element. *)
+    let star = Preceeding.mk S.star nbsp in
     let elts =
       List.mapi
         (fun i elt ->
-          if i = 0 then pp_elt ?preceeding elt else pre_nest (pp_elt elt))
+          if i = 0
+          then pp_elt ?preceeding elt
+          else pre_nest (pp_elt ~preceeding:star elt))
         elts
     in
-    separate (break 1 ^^ pre_nest S.star ^^ break 1) elts
+    separate (break 1) elts
 
   and package_type ?preceeding ext_attrs mty =
     let module_ = Ext_attribute.decorate S.module_ ext_attrs in
