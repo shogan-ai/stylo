@@ -1554,8 +1554,9 @@ end = struct
     | Pexp_letop lo -> Letop.pp ?preceeding lo
     | Pexp_extension ext -> Extension.pp ?preceeding ext
     | Pexp_unreachable ->
-      let dot, _ = Preceeding.group_with preceeding S.dot in
-      group (dot ^^ break 1) (* prevents unintentional conversion into DOTOP *)
+      (* Only [)], []] and [;] can come right after the [.], everything else is
+         separated by some whitespace. So it's never turned into a DOTOP. *)
+      Preceeding.group_with preceeding S.dot |> fst
     | Pexp_borrow e ->
       let borrow__, pre_nest = Preceeding.group_with preceeding S.borrow__ in
       group (borrow__ ^/^ pre_nest @@ nest 2 (pp e))
