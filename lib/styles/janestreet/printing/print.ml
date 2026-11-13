@@ -3193,15 +3193,23 @@ end = struct
     | Pctf_inherit (attrs, ct) ->
       Attribute.attach ~attrs S.inherit_ ^/^ nest 2 (pp ct)
     | Pctf_val (attrs, (lbl, mut, virt, ct)) ->
-      Attribute.attach ~attrs S.val_
-      ^/^ mutable_ mut
-      ^?^ virtual_ virt
-      ^?^ nest 2 (string lbl.txt ^/^ S.colon ^/^ Core_type.pp ct)
+      (* As for [val]: [val x :] stays on one line, and the type goes on the
+         next if it doesn't fit. *)
+      group
+        (group
+           (Attribute.attach ~attrs S.val_
+            ^/^ mutable_ mut
+            ^?^ virtual_ virt
+            ^?^ nest 2 (string lbl.txt ^/^ S.colon))
+         ^/^ nest 2 (Core_type.pp ct))
     | Pctf_method (attrs, (lbl, priv, virt, ct)) ->
-      Attribute.attach ~attrs S.method_
-      ^/^ private_ priv
-      ^?^ virtual_ virt
-      ^?^ nest 2 (string lbl.txt ^/^ S.colon ^/^ Core_type.pp ct)
+      group
+        (group
+           (Attribute.attach ~attrs S.method_
+            ^/^ private_ priv
+            ^?^ virtual_ virt
+            ^?^ nest 2 (string lbl.txt ^/^ S.colon))
+         ^/^ nest 2 (Core_type.pp ct))
     | Pctf_constraint (attrs, (ct1, ct2)) ->
       Attribute.attach ~attrs S.constraint_
       ^/^ nest 2 (Core_type.pp ct1 ^/^ S.equals ^/^ Core_type.pp ct2)
