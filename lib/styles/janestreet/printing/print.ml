@@ -1787,12 +1787,16 @@ end = struct
     group (pp_ite ?preceeding ?kw ext_attr e1 e2 e3_o)
 
   and pp_ite ?preceeding ?(kw = S.if_) ext_attr e1 e2 e3_o =
-    let pre_kw, pre_nest =
+    let pre_kw =
       let decorated = Ext_attribute.decorate kw ext_attr in
-      let pre_ext = group decorated in
-      Preceeding.(preceeding + spaced pre_ext)
+      Preceeding.spaced (group decorated)
     in
-    let if_cond = pp ~preceeding:pre_kw e1 in
+    let if_cond, pre_nest =
+      (* What preceeds the [if] (and comments after it) is grouped with the
+         whole condition, so that it doesn't affect how the condition is laid
+         out. *)
+      Preceeding.group_with preceeding (group (pp ~preceeding:pre_kw e1))
+    in
     let then_ = pp_if_branch S.then_ e2 in
     let else_ = optional pp_else_branch e3_o in
     group if_cond ^/^ pre_nest (then_ ^?^ else_)
