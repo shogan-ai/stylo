@@ -395,7 +395,7 @@ let bar =
   , (42 :> int)
   , (42 : int :> bool)
   , foo#bar
-  , foo #~# bar
+  , foo#~#bar
   , new M.c
   , (x <- 2)
   , {< x = 42; y = false >}

@@ -1411,6 +1411,21 @@ end = struct
     | Pexp_add_or_sub (op, arg) ->
       let op, pre_nest = Preceeding.group_with preceeding (string op) in
       op ^^ opt_space_then_pp ~extra_nest:pre_nest arg
+    | Pexp_infix_apply
+        { op =
+            { pexp_desc = Pexp_ident { txt = { desc = Lident (Op s); _ }; _ }
+            ; _
+            } as op
+        ; arg1
+        ; arg2 =
+            { pexp_desc = Pexp_ident { txt = { desc = Lident (Str _); _ }; _ }
+            ; pexp_attributes = No_attributes
+            ; _
+            } as arg2
+        }
+      when String.length s > 0 && s.[0] = '#' ->
+      (* js_of_ocaml's [##] and [##.]: no spaces, as in [x##.y##z]. *)
+      pp ?preceeding arg1 ^^ pp_op op ^^ pp arg2
     | Pexp_infix_apply { op; arg1; arg2 } ->
       let pre_nest = Preceeding.implied_nest preceeding in
       let op_prec = Precedence.of_infix_op op in
