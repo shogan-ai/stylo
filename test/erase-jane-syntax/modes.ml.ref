@@ -621,7 +621,6 @@ module Line_breaking = struct
 end
 
 module Interaction_with_existing_syntax = struct
-
   (* let bindings *)
 
   let x = y
