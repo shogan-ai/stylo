@@ -1192,7 +1192,7 @@ end = struct
         (* Is [~indent:2] correct for arrays? *)
         Preceeding.(preceeding + spaced opn ~indent:2)
       in
-      let semi_as_pre = Preceeding.spaced S.semi in
+      let semi_as_pre = Preceeding.semi in
       let opn_and_pats =
         List.mapi
           (fun i pat ->
@@ -1804,7 +1804,7 @@ end = struct
         (* Is [~indent:2] correct for arrays? *)
         Preceeding.(preceeding + spaced opn ~indent:2)
       in
-      let semi_as_pre = Preceeding.spaced S.semi in
+      let semi_as_pre = Preceeding.semi in
       let opn_and_elts =
         foldli
           (fun i acc elt ->

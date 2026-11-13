@@ -39,6 +39,10 @@ let mk ?indent doc space =
 let tight ?indent doc = mk doc empty ?indent
 let spaced ?indent doc = mk doc (break 1) ?indent
 
+(* There's no point in breaking after a separating [;]: the item would start at
+   the same column on the next line. *)
+let semi = mk Syntax.semi nbsp
+
 let preceed ~by:t doc =
   let inserted, hint =
     flush_comments
