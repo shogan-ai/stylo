@@ -43,8 +43,7 @@ let () = (* This will collect positional (anonymous) arguments *)
     exit 1)
 ;;
 
-module G =
-  MenhirSdk.Cmly_read.Read (struct
+module G = MenhirSdk.Cmly_read.Read (struct
     let filename = !grammar
   end)
 
@@ -100,8 +99,7 @@ type term =
   | Anonymous of branch list
 and branch = term list
 
-module TermSet =
-  Set.Make (struct
+module TermSet = Set.Make (struct
     type t = term
 
     let rec compare t1 t2 =

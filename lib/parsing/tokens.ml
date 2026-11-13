@@ -382,8 +382,7 @@ module Indexed_list = struct
         ; mutable next : cell
         }
 
-  module Tbl =
-    Hashtbl.Make (struct
+  module Tbl = Hashtbl.Make (struct
       type t = position
 
       let equal t1 t2 = Int.equal t1.pos_cnum t2.pos_cnum

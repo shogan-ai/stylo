@@ -93,8 +93,7 @@ let extract_type_decls fn =
 
 let tds = List.concat_map extract_type_decls fnames
 
-module Builder =
-  Ast_builder.Make (struct
+module Builder = Ast_builder.Make (struct
     let loc = Location.none
   end)
 

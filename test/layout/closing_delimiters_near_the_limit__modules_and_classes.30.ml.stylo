@@ -140,25 +140,21 @@ module F (X : Saaaaaa (* c *))
 module F
     (X : Saaaaaaa (* c *)) = X
 
-module M =
-  F (struct
+module M = F (struct
     let x = aaaaaaaaaaaaaaaaaa
   end)
 
-module M =
-  F (struct
+module M = F (struct
     let x =
       aaaaaaaaaaaaaaaaaaa
     ;;
   end)
 
-module M =
-  F (struct
+module M = F (struct
     let x = aaaaaaaaaaaaaaaaaa
   end (* c *))
 
-module M =
-  F (struct
+module M = F (struct
     let x =
       aaaaaaaaaaaaaaaaaaa
     ;;

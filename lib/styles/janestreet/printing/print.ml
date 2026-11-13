@@ -4277,46 +4277,31 @@ end = struct
       let start, main, stop = Structure.pp_parts attrs str in
       let stop = Attribute.attach stop ~attrs:pmod_attributes in
       Three_parts { equal_or_colon; start; main; stop }
-    (* FIXME: The intent of the following was to have:
+    (* [Foo (struct ... end)], laid out like ocamlformat:
        {[
-         include
-           Foo (struct
-
-           (* items *)
-           end)
-
-         module M =
-           Foo (struct
-
-           (* items *)
-           end)
-
-         module M =
-           Foo (struct
-
-           (* items *)
-           end)
-       ]}
-       but that doesn't quite work, the last case is instead:
-       {[
-         module M =
-           Foo (struct
-
-           (* items *)
-           end)
+         module M = Foo (struct (* items *) end)
        ]} *)
-    (*
     | Pmod_apply
-        (m1, { pmod_attributes = No_attributes
-             ; pmod_desc =
-                 Pmod_parens
-                   { pmod_attributes = attrs2
-                   ; pmod_desc = Pmod_structure (attrs, str)
-                   ; _ }
-             ; _ }) ->
-      let start, main, stop = apply_struct (pp m1) str attrs attrs2 in
-      Three_parts { equal_or_colon; start; main; stop }
-*)
+        ( ({ pmod_desc = Pmod_ident _ | Pmod_parens _ | Pmod_extension _; _ }
+             as m1)
+        , { pmod_attributes = No_attributes
+          ; pmod_desc =
+              Pmod_parens
+                { pmod_attributes = attrs2
+                ; pmod_desc = Pmod_structure (attrs, str)
+                ; _
+                }
+          ; _
+          } )
+      when pmod_attributes = No_attributes ->
+      let struct_, main, end_ = Structure.pp_parts attrs str in
+      let end_ = Attribute.attach end_ ~attrs:attrs2 in
+      Three_parts
+        { equal_or_colon
+        ; start = nest 2 (pp m1 ^^ nbsp ^^ S.lparen ^^ struct_)
+        ; main = nest 2 main
+        ; stop = nest 2 (end_ ^^ hugging S.rparen)
+        }
     | _ -> Single_part { equal_or_colon; body = pp me }
   ;;
 end
