@@ -3669,7 +3669,9 @@ end = struct
   let pp_parts ?(attrs = No_attributes) sg =
     let sig_ = Attribute.attach ~attrs S.sig_ in
     ( group (with_modalities sig_ ~modalities:sg.psg_modalities)
-    , softest_line ^^ pp_keeping_semi sg
+    , (match pp_keeping_semi sg with
+       | Empty -> softest_line
+       | items -> softest_line ^^ items ^^ Toplevel_items.end_of_body_hint ())
     , S.end_ )
   ;;
 
@@ -4149,14 +4151,19 @@ end = struct
 
   let pp ?(attrs = No_attributes) str =
     let struct_ = Attribute.attach ~attrs S.struct_ in
-    group (struct_ ^?^ nest 2 (pp_keeping_semi str) ^?^ S.end_)
+    let items =
+      match pp_keeping_semi str with
+      | Empty -> empty
+      | items -> items ^^ Toplevel_items.end_of_body_hint ()
+    in
+    group (struct_ ^?^ nest 2 items ^?^ S.end_)
   ;;
 
   let pp_parts attrs str =
     let str_doc =
       match pp_keeping_semi str with
       | Empty -> empty
-      | doc -> softest_line ^^ group doc
+      | doc -> softest_line ^^ group doc ^^ Toplevel_items.end_of_body_hint ()
     in
     Attribute.attach ~attrs S.struct_, str_doc, S.end_
   ;;
