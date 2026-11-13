@@ -1483,10 +1483,10 @@ end = struct
       group (dot ^^ break 1) (* prevents unintentional conversion into DOTOP *)
     | Pexp_borrow e ->
       let borrow__, pre_nest = Preceeding.group_with preceeding S.borrow__ in
-      borrow__ ^/^ pre_nest @@ nest 2 (pp e)
+      group (borrow__ ^/^ pre_nest @@ nest 2 (pp e))
     | Pexp_stack e ->
       let stack__, pre_nest = Preceeding.group_with preceeding S.stack__ in
-      stack__ ^/^ pre_nest @@ nest 2 (pp e)
+      group (stack__ ^/^ pre_nest @@ nest 2 (pp e))
     | Pexp_comprehension ce -> Comprehension.pp_expr ?preceeding ce
     | Pexp_overwrite (e1, e2) ->
       let overwrite, pre_nest =
@@ -1529,7 +1529,7 @@ end = struct
       let mode, pre_nest =
         Preceeding.group_with preceeding (mode_legacy m.txt)
       in
-      mode ^/^ pre_nest @@ nest 2 (pp exp)
+      group (mode ^/^ pre_nest @@ nest 2 (pp exp))
 
   and pp_exclave_parts ?preceeding exp =
     let excl, pre_nest = Preceeding.group_with preceeding S.exclave__ in
