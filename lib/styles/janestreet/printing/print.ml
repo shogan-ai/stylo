@@ -4480,6 +4480,19 @@ end = struct
                  params)
     in
     let pre_nest_2 x = pre_nest (nest 2 x) in
+    (* [header] (e.g. [module M (X : S) =]) followed by [start] (e.g. [struct]).
+       If the header fits on one line, [start] follows it on the same line if it
+       fits. Otherwise, [start] goes on a line of its own, rather than after the
+       last line of the header, as in [end) = struct]. *)
+    let header_then_start header start =
+      let header_flatness = flatness_tracker () in
+      let header_flat = Condition.flat header_flatness in
+      group ~flatness:header_flatness header
+      ^^ vanishing_whitespace header_flat hardline
+      ^^ group
+           (vanishing_whitespace (Condition.not_ header_flat) (break 1)
+            ^^ pre_nest start)
+    in
     (* In the following, we try to keep colons (or sometimes @@) and equals at
        end of line. *)
     match constraint_, rhs with
@@ -4525,13 +4538,9 @@ end = struct
            end
          ]} *)
       group
-        (flow
-           (break 1)
-           [ bindings
-           ; pre_nest_2 equal_or_colon
-           ; pre_nest start
-             (* don't indent struct/sig if it's on its own line *)
-           ]
+        (header_then_start
+           (flow (break 1) [ bindings; pre_nest_2 equal_or_colon ])
+           start (* don't indent struct/sig if it's on its own line *)
          ^?^ pre_nest_2 main
          ^?^ pre_nest stop)
     | ( Some Three_parts { equal_or_colon = colon; start; main; stop }
@@ -4561,14 +4570,11 @@ end = struct
     | ( Some Single_part { equal_or_colon = colon; body = typ }
       , Some Three_parts { equal_or_colon = equal; start; main; stop } ) ->
       group
-        (flow
-           (break 1)
-           [ bindings
-           ; pre_nest_2 colon
-           ; pre_nest_2 typ
-           ; pre_nest_2 equal
-           ; pre_nest start (* same as above *)
-           ]
+        (header_then_start
+           (flow
+              (break 1)
+              [ bindings; pre_nest_2 colon; pre_nest_2 typ; pre_nest_2 equal ])
+           start (* same as above *)
          ^?^ pre_nest_2 main
          ^?^ pre_nest stop)
     | Some Three_parts typ, Some Three_parts exp ->

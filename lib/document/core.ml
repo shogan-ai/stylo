@@ -38,7 +38,8 @@ module Requirement
      val nest : int -> t -> t
 
      val to_int_including_indent : current_indent:int -> t -> int end *)
-  = struct
+  =
+struct
   type expr =
     | Infinity
     | Const of int
