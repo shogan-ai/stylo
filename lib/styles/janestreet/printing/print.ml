@@ -1086,12 +1086,12 @@ end = struct
   and pp_open ~preceeding lid p =
     let space =
       match p.ppat_desc with
-      | Ppat_unboxed_tuple _ | Ppat_record_unboxed_product _ -> break 1
-      | _ -> empty
+      | Ppat_unboxed_tuple _ | Ppat_record_unboxed_product _ -> 1
+      | _ -> 0
     in
     let lid = longident lid.txt in
     let pre_lid, pre_nest = Preceeding.group_with preceeding lid in
-    pre_lid ^^ pre_nest (S.dot ^^ space ^^ pp p)
+    pre_lid ^^ pre_nest (S.dot ^^ nest 2 (break space ^^ pp p))
 
   and pp_delimited_seq ~preceeding (opn, cls) nb_semis = function
     | [] ->
@@ -1701,7 +1701,10 @@ end = struct
       ^^ break 0
       ^^ pre_nest (nest 2 @@ pp e)
       ^^ S.rparen
-    | _ -> lid ^^ S.dot ^^ pre_nest (pp e)
+    | _ ->
+      (* [M.[ ... ]] and [M.{ ... }]: if they don't fit, the list or record
+         starts on the next line, indented. *)
+      lid ^^ S.dot ^^ pre_nest (nest 2 (break 0 ^^ pp e))
 
   and pp_pack ~preceeding ~ext_attr me ty =
     let lparen_module, pre_nest =

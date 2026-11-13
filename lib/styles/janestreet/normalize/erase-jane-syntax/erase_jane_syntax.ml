@@ -756,10 +756,13 @@ module Globalized = struct
         Ast_helper.Typ.mk
           (Ptyp_parens globalized_typ)
           ~tokens:
-            Tokens.[ { desc = Token (LPAREN, false); pos = typ_loc.loc_start }
-            ; { desc = Child_node; pos = typ_loc.loc_start }
-            ; (* ctyp *) { desc = Token (RPAREN, false); pos = typ_loc.loc_end }
-            ]
+            Tokens.
+              [ { desc = Token (LPAREN, false); pos = typ_loc.loc_start }
+              ; { desc = Child_node; pos = typ_loc.loc_start }
+              ; (* ctyp *) { desc = Token (RPAREN, false)
+                ; pos = typ_loc.loc_end
+                }
+              ]
       in
       parens_typ, tokens
     | _ -> assert false
