@@ -99,8 +99,8 @@ let pat_no_trailing p =
     let nb_semis = nb_semis p.ppat_tokens in
     let semi_as_term =
       let nb_fields =
-        List.length fields
-        + if cf = Closed then 0 else 1 (* underscore as extra field *)
+        List.length fields + if cf = Closed then 0 else 1
+          (* underscore as extra field *)
       in
       (* [;] is used as a terminator if there are as many as there are fields *)
       nb_fields = nb_semis

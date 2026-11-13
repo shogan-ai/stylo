@@ -32,7 +32,10 @@ let mk ?indent doc space =
     | Token { vanishing_cond; _ } -> Some vanishing_cond
     | _ -> None
   in
-  let chunk = { pre_doc = doc; space; nest = nest ?vanish indent } in
+  let vanish =
+    Condition.mark_item (Option.value vanish ~default:Condition.never)
+  in
+  let chunk = { pre_doc = doc; space; nest = nest ~vanish indent } in
   [ chunk ], chunk.nest
 ;;
 

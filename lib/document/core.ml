@@ -19,10 +19,20 @@ module Condition = struct
   ;;
 
   let always = True
+  let never = False
   let flat r = Var r
   let ( && ) t1 t2 = And (t1, t2)
   let ( || ) t1 t2 = Or (t1, t2)
   let check = eval
+
+  (* A [False] that can be recognized physically. *)
+  let item_mark = Or (False, False)
+  let mark_item t = Or (t, item_mark)
+
+  let is_item_marked = function
+    | Or (_, m) -> m == item_mark
+    | _ -> false
+  ;;
 end
 
 module Requirement

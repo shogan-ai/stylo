@@ -804,8 +804,8 @@ end = struct
   and pp_desc ?preceeding ct =
     let tokens = ct.ptyp_tokens in
     match ct.ptyp_desc with
-    | Ptyp_any _ | Ptyp_var _ | Ptyp_arrow _ ->
-      assert false (* handled in [pp] *)
+    | Ptyp_any _ | Ptyp_var _ | Ptyp_arrow _ -> assert false
+      (* handled in [pp] *)
     | Ptyp_tuple elts -> pp_tuple ?preceeding elts
     | Ptyp_unboxed_tuple elts ->
       let hlparen, pre_nest = Preceeding.group_with preceeding S.hash_lparen in
@@ -1296,8 +1296,8 @@ end = struct
   and pp_record ~preceeding ?(unboxed = false) nb_semis closed_flag fields =
     let semi_as_term =
       let nb_fields =
-        List.length fields
-        + if closed_flag = Closed then 0 else 1 (* underscore as extra field *)
+        List.length fields + if closed_flag = Closed then 0 else 1
+          (* underscore as extra field *)
       in
       (* [;] is used as a terminator if there are as many as there are fields *)
       nb_fields = nb_semis
@@ -1791,8 +1791,8 @@ end = struct
 
   and pp_else_branch = function
     | { pexp_ext_attr = ext_attrs
-      ; pexp_attributes =
-          No_attributes (* we'd need to be under parens to have attrs *)
+      ; pexp_attributes = No_attributes
+        (* we'd need to be under parens to have attrs *)
       ; pexp_desc = Pexp_ifthenelse (e1, e2, e3)
       ; _
       } -> pp_ite ~kw:(S.else_ ^/^ S.if_) ext_attrs e1 e2 e3
@@ -4503,8 +4503,8 @@ end = struct
            (break 1)
            [ bindings
            ; pre_nest_2 equal_or_colon
-           ; pre_nest
-               start (* don't indent struct/sig if it's on its own line *)
+           ; pre_nest start
+             (* don't indent struct/sig if it's on its own line *)
            ]
          ^?^ pre_nest_2 main
          ^?^ pre_nest stop)

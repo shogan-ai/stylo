@@ -13,8 +13,8 @@ let of_infix_op name =
   | _, ("lsl" | "lsr" | "asr") -> 6
   | '*', _ when is_star name ~pos:1 -> 6
   | ('*' | '/' | '%'), _ | _, ("mod" | "land" | "lor" | "lxor") -> 7
-  | ('+' | '-'), _ ->
-    8 (* | _, "::" -> 9 (* N.B. never used as represented by [Pexp_cons] *) *)
+  | ('+' | '-'), _ -> 8
+    (* | _, "::" -> 9 (* N.B. never used as represented by [Pexp_cons] *) *)
   | ('@' | '^'), _ -> 10
   (* the next two cases need to be checked before the ones that follows them,
      because the patterns overlap. *)

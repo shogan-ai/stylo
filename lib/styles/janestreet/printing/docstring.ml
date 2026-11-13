@@ -351,16 +351,14 @@ module Odoc = struct
     | `Modules mods -> modules mods
     | `List (kind, _, elts) as list ->
       if really_heavy list then heavy_list kind elts else light_list kind elts
-    | `Math_block mb ->
-      math_block
-        mb
-        (* (* Part of upstream's odoc, but not janestreet's odoc. *)
-           {v
+    | `Math_block mb -> math_block mb
+    (* (* Part of upstream's odoc, but not janestreet's odoc. *)
+       {v
              | `Table ((rows, align), `Heavy) -> heavy_table rows align
              | `Table ((rows, align), `Light) -> light_table rows align
              | `Media (kind, href, alt, media_kind) ->
                media kind href alt media_kind
-           v} *)
+       v} *)
 
   and heavy_list kind elts =
     let kind, item =

@@ -122,8 +122,7 @@ module Typ : sig
     -> tokens:Tokens.seq
     -> string
     -> jkind_annotation option
-    ->
-       core_type
+    -> core_type
        (* val arrow: ?loc:loc -> ?attrs:attrs -> tokens:Tokens.seq -> arg_label
           -> core_type -> modes -> core_type -> modes -> core_type *)
 
@@ -190,8 +189,7 @@ module Typ : sig
     -> tokens:Tokens.seq
     -> bound_ty_var list
     -> core_type
-    ->
-       core_type
+    -> core_type
        (* val package: ?loc:loc -> ?attrs:attrs -> tokens:Tokens.seq -> lid ->
           (lid * core_type) list -> core_type *)
 
@@ -983,8 +981,7 @@ module Mod : sig
     -> ?attrs:attrs
     -> tokens:Tokens.seq
     -> extension
-    ->
-       module_expr
+    -> module_expr
        (* val instance: ?loc:loc -> ?attrs:attrs -> module_instance ->
           module_expr *)
 end
@@ -1221,8 +1218,7 @@ module Ctf : sig
     -> tokens:Tokens.seq
     -> ?docs:docs
     -> class_type_field_desc
-    ->
-       class_type_field
+    -> class_type_field
        (* val attr: class_type_field -> attribute -> class_type_field
 
           val inherit_: ?loc:loc -> ?attrs:attrs -> class_type ->

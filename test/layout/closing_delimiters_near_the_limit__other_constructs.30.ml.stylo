@@ -939,8 +939,7 @@ let _ =
 ;;
 
 let _ =
-  <[
-     aaaaaaaaaaaaaaaaaa
+  <[ aaaaaaaaaaaaaaaaaa
      (* c *)
   ]>
 ;;
@@ -1000,9 +999,8 @@ let _ =
 ;;
 
 let _ =
-  <[ f
-       aaaaaaaaaaaaaaaa
-       (* c *)
+  <[ f aaaaaaaaaaaaaaaa
+     (* c *)
   ]>
 ;;
 
