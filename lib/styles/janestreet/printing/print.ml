@@ -55,12 +55,8 @@ let rec longident (l : Longident.t) =
   | Lident so -> str_or_op so
   | Ldot (lid, s) -> longident lid.txt ^^ S.dot ^^ str_or_op s.txt
   | Lapply (l1, l2) ->
-    longident l1.txt
-    ^^ S.lparen
-    ^^ break 0
-    ^^ longident l2.txt
-    ^^ break 0
-    ^^ S.rparen
+    (* Like dotted paths, functor applications in paths are never split. *)
+    longident l1.txt ^^ S.lparen ^^ longident l2.txt ^^ S.rparen
 ;;
 
 let constr_ident = function
