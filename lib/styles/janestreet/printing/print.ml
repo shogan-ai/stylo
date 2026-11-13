@@ -1302,22 +1302,35 @@ end = struct
       (* [;] is used as a terminator if there are as many as there are fields *)
       nb_fields = nb_semis
     in
+    let flatness = flatness_tracker () in
     let pre_lbrace, pre_nest =
       let lbrace = if unboxed then S.hash_lbrace else S.lbrace in
-      Preceeding.(preceeding + spaced lbrace ~indent:2)
+      Preceeding.(
+        preceeding
+        + mk lbrace nbsp ~indent:2 ~after_comments:(line_if_broken flatness))
     in
-    let semi_as_pre = Preceeding.spaced S.semi in
+    let semi_as_pre = Preceeding.field_semi ~flatness in
     group
+      ~flatness
       (foldli
          (fun i acc field ->
            if i = 0
            then
              (* acc = empty *)
-             Record_field.pp ~preceeding:pre_lbrace pp field
+             Record_field.pp
+               ~whole_field:(Preceeding.never_breaks (Some pre_lbrace))
+               ~preceeding:pre_lbrace
+               pp
+               field
            else
              acc
              ^^ break 0
-             ^^ pre_nest (Record_field.pp ~preceeding:semi_as_pre pp field))
+             ^^ pre_nest
+                  (Record_field.pp
+                     ~whole_field:true
+                     ~preceeding:semi_as_pre
+                     pp
+                     field))
          empty
          fields
        ^^ pre_nest
@@ -2126,9 +2139,12 @@ end = struct
 
   and pp_record ~preceeding ?(unboxed = false) nb_semis expr_opt fields =
     let semi_as_term = List.compare_length_with fields nb_semis = 0 in
+    let flatness = flatness_tracker () in
     let opening_tok, pre_nest =
       let lbrace = if unboxed then S.hash_lbrace else S.lbrace in
-      Preceeding.(preceeding + spaced lbrace ~indent:2)
+      Preceeding.(
+        preceeding
+        + mk lbrace nbsp ~indent:2 ~after_comments:(line_if_broken flatness))
     in
     let first_part, nest_first_field, first_pre =
       match expr_opt with
@@ -2138,7 +2154,7 @@ end = struct
         , (fun f -> pre_nest @@ nest 2 f)
         , None )
     in
-    let semi_as_pre = Preceeding.spaced S.semi in
+    let semi_as_pre = Preceeding.field_semi ~flatness in
     let first_part_and_fields =
       foldli
         (fun i acc field ->
@@ -2146,16 +2162,25 @@ end = struct
           then
             acc
             ^?^ nest_first_field
-                  (Record_field.pp ?preceeding:first_pre pp field)
+                  (Record_field.pp
+                     ~whole_field:(Preceeding.never_breaks first_pre)
+                     ?preceeding:first_pre
+                     pp
+                     field)
           else
             acc
             ^^ break 0
             ^^ pre_nest
-            @@ Record_field.pp ~preceeding:semi_as_pre pp field)
+            @@ Record_field.pp
+                 ~whole_field:true
+                 ~preceeding:semi_as_pre
+                 pp
+                 field)
         first_part
         fields
     in
     group
+      ~flatness
       (first_part_and_fields
        ^/^ pre_nest ((if semi_as_term then S.semi else empty) ^?^ S.rbrace))
 
@@ -2181,15 +2206,20 @@ end = struct
 end
 
 and Record_field : sig
-  val pp : ?preceeding:Preceeding.t -> ('a -> t) -> 'a record_field -> t
+  (** With [~whole_field:true], the whole field goes in the group of the
+      [preceeding] [{] or [;], so that comments after them don't affect the
+      field's layout. *)
+  val pp
+    :  ?whole_field:bool
+    -> ?preceeding:Preceeding.t
+    -> ('a -> t)
+    -> 'a record_field
+    -> t
 end = struct
-  let pp ?preceeding pp_value rf =
-    let pre_name, pre_nest =
-      Preceeding.group_with preceeding (longident rf.field_name.txt)
-    in
+  let pp_parts ~name ~pre_nest pp_value rf =
     let lhs =
       (* A [: type] that doesn't fit on the line lines up with the name. *)
-      pre_name
+      name
       ^?^ pre_nest (optional (fun v -> group @@ Type_constraint.pp v) rf.typ)
     in
     group
@@ -2197,6 +2227,18 @@ end = struct
     match rf.value with
     | None -> lhs
     | Some v -> group (lhs ^/^ S.equals) ^/^ pre_nest @@ nest 2 (pp_value v)
+  ;;
+
+  let pp ?(whole_field = false) ?preceeding pp_value rf =
+    let name = longident rf.field_name.txt in
+    if whole_field
+    then
+      pp_parts ~name ~pre_nest:Fun.id pp_value rf
+      |> Preceeding.group_with preceeding
+      |> fst
+    else (
+      let name, pre_nest = Preceeding.group_with preceeding name in
+      pp_parts ~name ~pre_nest pp_value rf)
   ;;
 end
 

@@ -253,8 +253,7 @@ let _ = [%ext { a = 1; b = 2; c = 3 }]
 
 let _ =
   [%ext
-    {
-      loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
+    { loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
     ; y =
         loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
     ; z = 3
