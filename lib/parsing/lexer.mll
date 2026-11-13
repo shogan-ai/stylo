@@ -1301,7 +1301,7 @@ and skip_hash_bang = parse
       let indent = Line_indent.copy () in
       { before; indent; rev_cmts = [ info ] }
 
-    let unstage newline_after t =
+    let unstage ?(before_rparen = false) newline_after t =
       let cmts = List.rev t.rev_cmts in
       (* A staged block spans several lines if its first comment starts on a
          different line than the one its last comment ends on. *)
@@ -1321,6 +1321,13 @@ and skip_hash_bang = parse
       in
       let attachement : Tokens.attachment =
         match t.before, newline_after with
+        | _ when before_rparen ->
+          (* A comment right before a [)] is about what's inside the
+             parentheses. Attaching it to the [)] would make the output
+             unstable, as the printer puts it right before the [)] either way:
+             [(f x (* cmt *))]. *)
+          dprintf "before (followed by a closing parenthesis)@.";
+          Before
         | NoLine, NoLine ->
           (* The block shares a line with both the preceeding and the following
              token. If it fits on a single line, we attach it to what follows;
@@ -1463,7 +1470,10 @@ and skip_hash_bang = parse
           previous_token := Some tok;
           let start_pos = lexeme_start_p lexbuf in
           Line_indent.new_info lines_for_comments start_pos;
-          Option.iter (Staged_comments.unstage lines_for_comments) sc_opt;
+          Option.iter
+            (Staged_comments.unstage ~before_rparen:(tok = RPAREN)
+               lines_for_comments)
+            sc_opt;
           attach lines_for_docstrings docs post_pos start_pos;
           match tok with
           | LEXER_DIRECTIVE dir ->

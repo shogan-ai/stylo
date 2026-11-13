@@ -259,6 +259,16 @@
   (action (diff %{dep:comments__comment_after_the_brace_or_semicolon_of_a_record_pattern.ml.stylo} %{dep:comments__comment_after_the_brace_or_semicolon_of_a_record_pattern.ml.out})))
 
 (rule
+  (target comments__comment_at_the_end_of_a_tuple_or_argument.30.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 30 %{dep:comments__comment_at_the_end_of_a_tuple_or_argument.30.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_at_the_end_of_a_tuple_or_argument.30.ml.stylo} %{dep:comments__comment_at_the_end_of_a_tuple_or_argument.30.ml.out})))
+
+(rule
   (target comments__comment_attached_to_an_or_pattern_alternative.ml.out)
   (action
     (with-stdout-to %{target}
