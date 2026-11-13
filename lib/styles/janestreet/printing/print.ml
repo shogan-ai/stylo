@@ -47,6 +47,59 @@ let rec pipe_before_child = function
   | _ :: rest -> pipe_before_child rest
 ;;
 
+(* Whether there's a comment attached to the first of the two children of a
+   node, between them. *)
+let comment_attached_to_first_child tokens =
+  let rec before_first = function
+    | [] -> false
+    | t :: rest ->
+      if Tokens.is_child t then before_second rest else before_first rest
+  and before_second = function
+    | [] | Tokens.{ desc = Child_node; _ } :: _ -> false
+    | Tokens.{ desc = Comment { attachement = Before; _ }; _ } :: _ -> true
+    | _ :: rest -> before_second rest
+  in
+  before_first tokens
+;;
+
+(* The alternatives of an or-pattern, separated by [break 1]. [alts] says, for
+   each alternative, whether a comment attached to the previous one comes before
+   it. Like ocamlformat, such comments split the alternatives into runs, and
+   each run fits on one line or has one alternative per line on its own. The
+   comments go inside the run they're attached to: if they don't fit on its
+   line, they break it. *)
+let or_alternatives alts =
+  let runs =
+    List.fold_left
+      (fun runs (cmt_before, doc) ->
+        match runs with
+        | run :: runs when not cmt_before -> (doc :: run) :: runs
+        | _ -> [ doc ] :: runs)
+      []
+      alts
+    |> List.rev_map List.rev
+  in
+  match runs with
+  | [ run ] -> separate (break 1) run
+  | _ ->
+    let last = List.length runs - 1 in
+    List.mapi
+      (fun i run ->
+        let run = separate (break 1) run in
+        if i = last
+        then group run
+        else (
+          let _, hint =
+            flush_comments
+              ~pull_preceeding_comments:true
+              ~ws_before:(break 1)
+              ~ws_after:empty
+          in
+          group (run ^^ nest 2 hint)))
+      runs
+    |> separate (break 1)
+;;
+
 type 'a loc = 'a Location.loc =
   { txt : 'a
   ; loc : Location.t
@@ -1014,9 +1067,33 @@ end = struct
     | Ppat_array (mut, ps) ->
       pp_array ~preceeding (nb_semis p.ppat_tokens) mut ps
     | Ppat_or (p1, p2) ->
+      (* All the alternatives fit on one line, or each goes on its own. *)
+      let rec alternatives ~cmt_before p =
+        match p with
+        | { ppat_desc = Ppat_or (p1, p2)
+          ; ppat_attributes = No_attributes
+          ; ppat_tokens
+          ; _
+          } ->
+          alternatives ~cmt_before p1
+          @ alternatives
+              ~cmt_before:(comment_attached_to_first_child ppat_tokens)
+              p2
+        | _ -> [ cmt_before, p ]
+      in
       let pre_nest = Preceeding.implied_nest preceeding in
-      let pipe_pre = Preceeding.spaced S.pipe in
-      pp ?preceeding p1 ^/^ pre_nest (pp ~preceeding:pipe_pre p2)
+      (* There's no point in breaking after a [|]. *)
+      let pipe_pre = Preceeding.mk S.pipe nbsp in
+      alternatives ~cmt_before:false p1
+      @ alternatives
+          ~cmt_before:(comment_attached_to_first_child p.ppat_tokens)
+          p2
+      |> List.mapi (fun i (cmt_before, p) ->
+        ( cmt_before
+        , if i = 0
+          then pp ?preceeding p
+          else pre_nest (pp ~preceeding:pipe_pre p) ))
+      |> or_alternatives
     | Ppat_constraint (p, ty, modes) -> pp_constraint ~preceeding p ty modes
     | Ppat_type lid ->
       Preceeding.group_with preceeding (S.hash ^^ longident lid.txt) |> fst
@@ -1258,7 +1335,8 @@ end = struct
     | Pexp_record_unboxed_product _
     | Pexp_constant
         { pconst_desc =
-            (Pconst_unboxed_float _ | Pconst_unboxed_integer _
+            (Pconst_unboxed_float _
+             | Pconst_unboxed_integer _
              | Pconst_untagged_char _)
         ; _
         }

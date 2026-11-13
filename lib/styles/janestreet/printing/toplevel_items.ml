@@ -191,7 +191,8 @@ module Struct = struct
     | Pstr_attribute _, Pstr_attribute _ -> true
     | (* Keeping this match non-fragile to better track language updates. *)
       ( (Pstr_eval
-           _ (* never grouping those *)
+           _
+      (* never grouping those *)
          | Pstr_value _
          | Pstr_primitive _
          | Pstr_type _
@@ -231,9 +232,15 @@ module Sig = struct
     | (Psig_type _ | Psig_typesubst _), (Psig_type _ | Psig_typesubst _)
     | Psig_typext _, Psig_typext _
     | Psig_exception _, Psig_exception _
-    | ( (Psig_module _ | Psig_modsubst _ | Psig_recmodule _ | Psig_open _
+    | ( (Psig_module _
+         | Psig_modsubst _
+         | Psig_recmodule _
+         | Psig_open _
          | Psig_include _)
-      , (Psig_module _ | Psig_modsubst _ | Psig_recmodule _ | Psig_open _
+      , (Psig_module _
+         | Psig_modsubst _
+         | Psig_recmodule _
+         | Psig_open _
          | Psig_include _) )
     | ( (Psig_modtype _ | Psig_modtypesubst _)
       , (Psig_modtype _ | Psig_modtypesubst _) )

@@ -68,7 +68,10 @@ let map ~recur (parent : Context.parent) orig =
        ocamlformat. Currently it'd be removed by the parentheses removal code.
        Need to handle that properly. *)
     | ( Expr Pexp_infix_apply { arg1; _ }
-      , (Pexp_let _ | Pexp_let_open _ | Pexp_letexception _ | Pexp_letmodule _
+      , (Pexp_let _
+         | Pexp_let_open _
+         | Pexp_letexception _
+         | Pexp_letmodule _
          | Pexp_letop _) )
       when arg1 == orig -> parens_exp exp
     (* Nothing to do in the general case. *)

@@ -1,7 +1,8 @@
 let is_concrete = function
   | Some Physical_something_spot -> true
   | Some
-      (Financial_something_future | Financial_something_generic
+      (Financial_something_future
+       | Financial_something_generic
        | Financial_something_option
        | Financial_something_spot
        | Physical_something_forward
