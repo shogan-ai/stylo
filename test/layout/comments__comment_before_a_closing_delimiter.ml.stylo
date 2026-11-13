@@ -74,7 +74,7 @@ class ['a (* c *)] c = object end
 module type S = (S (* c *))
 
 module F (X : S (* c *)) = X
-module M = F( (* c *) )
+module M = F ( (* c *) )
 module M = F (struct  end (* c *))
 module M = (N : S (* c *))
 module M = (val x : S (* c *))

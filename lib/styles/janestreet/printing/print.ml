@@ -4000,7 +4000,12 @@ end = struct
       ^/^ S.rarrow
       ^/^ pp me
     | Pmod_apply (m1, m2) -> pp_apply m1 m2
-    | Pmod_apply_unit me -> pp me ^^ S.lparen ^^ S.rparen
+    | Pmod_apply_unit
+        { pmod_desc = Pmod_apply (m1, m2); pmod_attributes = No_attributes; _ }
+      when is_struct_arg m2 ->
+      (* [F (struct ... end) ()]: one argument per line. *)
+      pp_apply ~hug:false m1 m2 ^/^ nest 2 (S.lparen ^^ S.rparen)
+    | Pmod_apply_unit me -> pp me ^^ nbsp ^^ S.lparen ^^ S.rparen
     | Pmod_constraint (me, mty_opt, modes) ->
       let me = pp me in
       let with_mty =
@@ -4020,8 +4025,32 @@ end = struct
     | Pmod_extension ext -> Extension.pp ext
     | Pmod_parens me -> parens (pp me)
 
-  and pp_apply m1 m2 =
-    let m1 = pp m1 in
+  and is_struct_arg = function
+    | { pmod_attributes = No_attributes
+      ; pmod_desc = Pmod_parens { pmod_desc = Pmod_structure _; _ }
+      ; _
+      } -> true
+    | _ -> false
+
+  (* [F (struct ... end)] hugs the [struct], but with several arguments (or with
+     [~hug:false]) each argument goes on its own line. *)
+  and pp_apply ?(hug = true) m1 m2 =
+    let hug =
+      hug
+      &&
+      match m1.pmod_desc with
+      | Pmod_apply _ | Pmod_apply_unit _ -> false
+      | _ -> true
+    in
+    let m1 =
+      match m1 with
+      | { pmod_desc = Pmod_apply (m11, m12)
+        ; pmod_attributes = No_attributes
+        ; _
+        }
+        when not hug -> pp_apply ~hug:false m11 m12
+      | _ -> pp m1
+    in
     match m2 with
     | { pmod_attributes = No_attributes
       ; pmod_desc =
@@ -4032,8 +4061,14 @@ end = struct
             }
       ; _
       } ->
-      let start, main, stop = apply_struct m1 str attrs attrs2 in
-      start ^/^ main ^/^ stop
+      if hug
+      then (
+        let start, main, stop = apply_struct m1 str attrs attrs2 in
+        start ^/^ main ^/^ stop)
+      else (
+        let start, main, stop = Structure.pp_parts attrs str in
+        let stop = Attribute.attach stop ~attrs:attrs2 in
+        m1 ^/^ nest 2 (S.lparen ^^ start ^^ nest 2 main ^/^ stop ^^ S.rparen))
     | _ -> m1 ^/^ nest 2 (pp m2)
 
   and apply_struct m1 struct_ struct_attrs m2_attrs =
