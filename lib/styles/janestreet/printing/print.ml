@@ -2224,9 +2224,16 @@ end = struct
     let args = separate (break 1) args in
     group ~flatness:app_prefix_flatness (f ^/^ extra_nest @@ nest indent args)
     ^^ (* N.B. the 2 (instead of [indent]) below is to reproduce ocamlformat's
-          behavior. But it feels *wrong* and should eventually be fixed? *)
+          behavior when the arguments are on the same line as [f]. When they are
+          on lines of their own, the body of a trailing function is indented
+          relative to them. *)
        extra_nest
-    @@ nest 2 trailing
+    @@ nest
+         2
+         (nest
+            ~vanish:(Condition.flat app_prefix_flatness)
+            (max 0 (indent - 2))
+            trailing)
   ;;
 end
 

@@ -4,6 +4,6 @@ let x =
         first_argument_of_the_function
         second_argument_of_it
         ~f:(fun x ->
-      do_something_with x;
-      do_something_else_with x)
+          do_something_with x;
+          do_something_else_with x)
 ;;
