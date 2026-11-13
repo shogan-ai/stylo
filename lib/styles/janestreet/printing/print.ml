@@ -3477,15 +3477,34 @@ end = struct
       ^/^ pre_nest (S.rarrow ^/^ with_modes ~modes (pp mty))
     | Pmty_with (mty, cstrs) ->
       let pre_nest = Preceeding.implied_nest preceeding in
+      (* [S with type a = b with type c = d and type e = f] is a [Pmty_with]
+         inside another: we lay out all the constraints together, so that if any
+         goes on its own line, they all do. *)
+      let rec collect mty cstrs =
+        match mty with
+        | { pmty_desc = Pmty_with (inner, inner_cstrs)
+          ; pmty_attributes = No_attributes
+          ; _
+          } -> collect inner (inner_cstrs :: cstrs)
+        | _ -> mty, cstrs
+      in
+      let mty, cstr_groups = collect mty [ cstrs ] in
       let flatness = flatness_tracker () in
       let vspace = vanishing_whitespace (Condition.flat flatness) nbsp in
-      let _last_and, cstrs =
+      let cstrs =
         List.fold_left
-          (fun (kw, acc) cstr ->
-            let cstr = With_constraint.pp cstr in
-            vspace ^^ S.and_, acc ^?^ group (kw ^/^ cstr))
-          (S.with_, empty)
-          cstrs
+          (fun acc cstrs ->
+            let _last_and, acc =
+              List.fold_left
+                (fun (kw, acc) cstr ->
+                  let cstr = With_constraint.pp cstr in
+                  vspace ^^ S.and_, acc ^?^ group (kw ^^ nbsp ^^ cstr))
+                (S.with_, acc)
+                cstrs
+            in
+            acc)
+          empty
+          cstr_groups
       in
       group ~flatness (pp ?preceeding mty ^?^ pre_nest cstrs)
     | Pmty_typeof (attrs, me) ->
