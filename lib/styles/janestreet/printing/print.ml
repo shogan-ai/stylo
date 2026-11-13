@@ -1595,7 +1595,15 @@ end = struct
           (group (fun_ ^^ pre_nest (nest 2 hint) ^^ params ^^ constr)
            ^^ pre_nest (nest 2 (break 1 ^^ S.rarrow)))
       in
-      let function_or_empty, cases_or_body = Function_body.pp_parts body in
+      let function_or_empty, cases_or_body =
+        match body.pfb_desc with
+        | Pfunction_body
+            { pexp_desc = Pexp_exclave e; pexp_attributes = No_attributes; _ }
+          ->
+          (* [fun x -> exclave_] stays on one line, like [fun x -> function]. *)
+          pp_exclave_parts e
+        | _ -> Function_body.pp_parts body
+      in
       let fun_and_function =
         group fun_and_params ^?^ pre_nest function_or_empty
       in
