@@ -1601,6 +1601,12 @@ end = struct
       let pre_nest = Preceeding.implied_nest preceeding in
       group (pp_cons ?preceeding hd ^/^ pre_nest (pp_cons ~on_right:true tl))
     | Pexp_exclave exp -> pp_exclave ?preceeding exp
+    | Pexp_mode_legacy (m, ({ pexp_desc = Pexp_function _; _ } as exp)) ->
+      (* [local_ fun x ->] stays on one line. *)
+      let preceeding, _ =
+        Preceeding.(preceeding + spaced ~indent:0 (mode_legacy m.txt))
+      in
+      pp ~preceeding exp
     | Pexp_mode_legacy (m, exp) ->
       let mode, pre_nest =
         Preceeding.group_with preceeding (mode_legacy m.txt)
@@ -2218,15 +2224,30 @@ and Application : sig
 end = struct
   let is_function p =
     match p.pexp_desc with
-    | Pexp_parens { optional = false; exp = { pexp_desc = Pexp_function _; _ } }
-      -> true
+    | Pexp_parens
+        { optional = false
+        ; exp =
+            ( { pexp_desc = Pexp_function _; _ }
+            | { pexp_desc =
+                  Pexp_mode_legacy (_, { pexp_desc = Pexp_function _; _ })
+              ; pexp_attributes = No_attributes
+              ; _
+              } )
+        } -> true
     | _ -> false
   ;;
 
   let pp_function_parts ?app_prefix_flatness ?lbl exp =
     match exp.pexp_desc with
     | Pexp_parens { exp = fun_exp; optional = false } ->
-      let (fun_and_params, body) = Expression.pp_function_parts fun_exp in
+      let (fun_and_params, body) =
+        match fun_exp.pexp_desc with
+        | Pexp_mode_legacy (m, fun_exp) ->
+          (* [~f:(local_ fun x ->] *)
+          let preceeding = Preceeding.spaced ~indent:0 (mode_legacy m.txt) in
+          Expression.pp_function_parts ~preceeding fun_exp
+        | _ -> Expression.pp_function_parts fun_exp
+      in
       let first_part =
         optional (stringf "~%s:") lbl ^^ S.lparen ^^ fun_and_params
       in
