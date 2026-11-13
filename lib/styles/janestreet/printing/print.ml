@@ -2140,9 +2140,9 @@ end = struct
       Preceeding.group_with preceeding (longident rf.field_name.txt)
     in
     let lhs =
+      (* A [: type] that doesn't fit on the line lines up with the name. *)
       pre_name
-      ^?^ pre_nest
-      @@ nest 2 (optional (fun v -> group @@ Type_constraint.pp v) rf.typ)
+      ^?^ pre_nest (optional (fun v -> group @@ Type_constraint.pp v) rf.typ)
     in
     group
     @@
