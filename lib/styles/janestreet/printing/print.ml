@@ -834,7 +834,7 @@ end = struct
       | rf :: rfs ->
         let indent = Requirement.to_int (requirement init) + 1 in
         let first_pre, _ = Preceeding.(preceeding + spaced init) in
-        let pipe_pre = Preceeding.spaced S.pipe ~indent in
+        let pipe_pre = Preceeding.mk S.pipe nbsp ~indent in
         let rf = row_field first_pre rf in
         let rfs = List.map (fun rf -> pre_nest (row_field pipe_pre rf)) rfs in
         separate (if compact then break 1 else hardline) (rf :: rfs)
