@@ -875,7 +875,10 @@ end = struct
     let pre_lparen_module, pre_nest =
       Preceeding.group_with preceeding (S.lparen ^^ module_)
     in
-    pre_lparen_module ^/^ pre_nest (Module_type.pp mty ^^ break 0 ^^ S.rparen)
+    (* [(module S] stays on one line. *)
+    pre_lparen_module
+    ^^ nbsp
+    ^^ pre_nest (nest 2 (Module_type.pp mty) ^^ S.rparen)
 
   and pp_object ?preceeding fields closed =
     let lt, pre_nest = Preceeding.group_with preceeding S.lt in
