@@ -153,7 +153,9 @@ and pp_pseudo buf state indent flat = function
 let to_string ~width d =
   let sz = min (1024 * 1024) (Requirement.to_int @@ requirement d) in
   let buf = Buffer.create sz in
-  let init = { max_width = width; column = 0; line = Is_empty } in
+  (* The start of the output counts as following a blank line, so that soft line
+     breaks don't add blank lines at the top of the file. *)
+  let init = { max_width = width; column = 0; line = Follows_blank_line } in
   let _final_state = pretty buf init 0 false d in
   Buffer.contents buf
 ;;
