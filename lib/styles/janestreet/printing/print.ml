@@ -189,7 +189,7 @@ end = struct
 
   let pp lbat name payload =
     group
-      (lbat ^^ pp_attr_name name ^^ nest 2 @@ Payload.pp payload ^^ S.rbracket)
+      (lbat ^^ pp_attr_name name ^^ nest 2 (Payload.pp payload) ^^ S.rbracket)
   ;;
 
   let pp_floating { attr_name; attr_payload; attr_loc = _; attr_tokens = _ } =
