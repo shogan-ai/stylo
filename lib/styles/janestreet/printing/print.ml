@@ -2742,8 +2742,7 @@ end = struct
         else S.bang ^^ S.minus
       | Bivariant, NoInjectivity -> string "+-"
       | Bivariant, Injective ->
-        string "!+-" (* always lexed as a single token *)
-    )
+        string "!+-" (* always lexed as a single token *))
   ;;
 
   let pp
@@ -3055,7 +3054,7 @@ end = struct
     | Pcty_arrow (arrow_arg, rhs) ->
       let args, rhs = collect_arrow_args [ arrow_arg ] rhs in
       Core_type.Arrow.pp
-        (flatness_tracker () (* never flat? *) )
+        (flatness_tracker () (* never flat? *))
         []
         args
         ~pp_rhs:(fun ?preceeding () ->

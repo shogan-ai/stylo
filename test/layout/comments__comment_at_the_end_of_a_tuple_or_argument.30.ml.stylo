@@ -27,13 +27,12 @@ let _ =
   f (a, b (* c *)) [@attr]
 ;;
 
-let f ~(x : int (* c *) ) = x
+let f ~(x : int (* c *)) = x
 
 let f
   ~(xxxxxxxxxxxx
    :
-   iiiiiiiiiint (* c *)
-  )
+   iiiiiiiiiint (* c *))
   =
   x
 ;;

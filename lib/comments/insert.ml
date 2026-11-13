@@ -314,11 +314,20 @@ let rec walk_both ~render_comment state seq doc =
   | first :: rest ->
     match first.T.desc, doc with
     (* Synchronized, advance *)
-    | T.Token _, Doc.Token { value = p; _ } ->
+    | T.Token (tok, _), Doc.Token { value = p; _ } ->
       ignore p;
       (* dprintf "assume %a synced at %d:%d with << %a >>@." Tokens.pp_elt first
          first.pos.pos_lnum (first.pos.pos_cnum - first.pos.pos_bol)
          Document.pp_pseudo p; *)
+      let state =
+        match tok, state.space_handling with
+        | (RPAREN | SEMI | COMMA), Insert_before_leaf ws when ws != blank_line
+          ->
+          (* A closing delimiter or a separator directly after a comment hugs
+             it, as in [(f x (* cmt *))] or [f x (* cmt *);]. *)
+          no_space state
+        | _ -> state
+      in
       let doc = insert_space_if_required state doc in
       attach_before_comments ~render_comment (saw_leaf state) rest doc
 
