@@ -1,8 +1,7 @@
 (* Constraints *)
 
 let x
-  :
-    some_type_aaaaaaaaaaaaaaaaaaaa
+  : some_type_aaaaaaaaaaaaaaaaaaaa
     -> some_type_bbbbbbbbbbbbbbbbbbb
     -> cccc
   =
@@ -10,8 +9,7 @@ let x
 ;;
 
 let x
-  :
-    ( some_type_aaaaaaaaaaaaaaaaaaaa
+  : ( some_type_aaaaaaaaaaaaaaaaaaaa
     , some_type_bbbbbbbbbbbbbbbbbbb
     , cccccc )
       Hashtbl.t
@@ -20,8 +18,7 @@ let x
 ;;
 
 let x
-  :
-    [ `ascii
+  : [ `ascii
     | `html
     | `ansi
     | `unrefined of [ `ansi | `html ]
@@ -39,8 +36,7 @@ let x
 ;;
 
 let x
-  :
-    'a 'b
+  : 'a 'b
     .  'a some_type_aaaaaaaaaaaaaaaaaaaa
     -> 'b some_type_bbbbbbbbbbbb
   =
@@ -58,23 +54,20 @@ let x
 (* Coercions *)
 
 let x
-  :>
-  some_type_aaaaaaaaaaaaaaaaaaaa
-  -> some_type_bbbbbbbbbbbbbbbbbbb
-  -> cccc
+  :> some_type_aaaaaaaaaaaaaaaaaaaa
+     -> some_type_bbbbbbbbbbbbbbbbbbb
+     -> cccc
   =
   foo
 ;;
 
 let x
-  :
-  some_type_aaaaaaaaaaaaaaaaaaaa
-  :>
-  [ `ascii
-  | `html
-  | `ansi
-  | `unrefined of [ `ansi | `html ]
-  ]
+  : some_type_aaaaaaaaaaaaaaaaaaaa
+  :> [ `ascii
+     | `html
+     | `ansi
+     | `unrefined of [ `ansi | `html ]
+     ]
   =
   foo
 ;;

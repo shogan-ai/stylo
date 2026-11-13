@@ -2765,11 +2765,20 @@ end
 and Type_constraint : sig
   val pp : type_constraint -> t
 end = struct
+  (* A [:] or [:>] stays with the type that follows it: if they don't fit, they
+     go on the next line together. *)
+  let with_type punct ct =
+    (* [Preceeding] lays out comments between [punct] and the type. *)
+    Core_type.pp ct
+    |> Preceeding.group_with (Some (Preceeding.mk punct nbsp))
+    |> fst
+  ;;
+
   let pp = function
-    | Pconstraint ct -> S.colon ^/^ Core_type.pp ct
-    | Pcoerce (None, ct) -> S.coerce ^/^ Core_type.pp ct
+    | Pconstraint ct -> with_type S.colon ct
+    | Pcoerce (None, ct) -> with_type S.coerce ct
     | Pcoerce (Some ct1, ct2) ->
-      S.colon ^/^ Core_type.pp ct1 ^/^ S.coerce ^/^ Core_type.pp ct2
+      with_type S.colon ct1 ^/^ with_type S.coerce ct2
   ;;
 end
 
@@ -4373,7 +4382,7 @@ and Value_constraint : sig
 end = struct
   let pp = function
     | Pvc_constraint { locally_abstract_univars = []; typ } ->
-      S.colon ^/^ nest 2 @@ Core_type.pp typ
+      Type_constraint.pp (Pconstraint typ)
     | Pvc_constraint { locally_abstract_univars = vars; typ } ->
       group
         (S.colon
@@ -4383,11 +4392,7 @@ end = struct
                   (S.type_ ^/^ separate_map (break 1) Newtype.pp vars ^^ S.dot)))
       ^/^ nest 2 (Core_type.pp typ)
     | Pvc_coercion { ground; coercion } ->
-      (match ground with
-       | None -> empty
-       | Some ct -> S.colon ^/^ Core_type.pp ct ^^ break 1)
-      ^^ S.coerce
-      ^/^ Core_type.pp coercion
+      Type_constraint.pp (Pcoerce (ground, coercion))
   ;;
 
   let pp x = group (pp x)

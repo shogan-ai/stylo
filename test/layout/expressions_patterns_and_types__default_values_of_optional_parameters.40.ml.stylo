@@ -10,8 +10,7 @@ let f
 
 let f
   ?(x
-    :
-    some_type_name =
+    : some_type_name =
      some_function_with_a_long_name
        argument_one)
   ()
@@ -21,8 +20,7 @@ let f
 
 let f
   ?(some_rather_long_parameter_name
-    :
-    some_rather_long_type_name =
+    : some_rather_long_type_name =
      default_value)
   ()
   =
@@ -43,8 +41,7 @@ let f
 let f
   ?x:
     (y
-     :
-     some_type_name =
+     : some_type_name =
        some_function_with_a_long_name
          argument_one)
   ()

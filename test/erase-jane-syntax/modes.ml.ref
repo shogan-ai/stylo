@@ -542,8 +542,7 @@ module Line_breaking = struct
     let x : arg -> arg -> arg -> arg -> arg -> arg -> arg = y
 
     let x
-      :
-        long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      : long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         -> label:long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         -> ?label:long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
         -> long_result_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -615,8 +614,7 @@ module Line_breaking = struct
       (long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
       (long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa : t)
       (long_arg_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-       :
-       long_type_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+       : long_type_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
       =
       a
     ;;
