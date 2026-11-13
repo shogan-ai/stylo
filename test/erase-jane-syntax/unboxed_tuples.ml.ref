@@ -306,14 +306,10 @@ let _ =
 let _ =
   match () with
   | abcdefghijklmnopqrstuvwxyz
-    ,
-    abcdefghijklmnopqrstuvwxyz
-    ,
-    abcdefghijklmnopqrstuvwxyz
-    ,
-    abcdefghijklmnopqrstuvwxyz
-    ,
-    abcdefghijklmnopqrstuvwxyz -> ()
+    , abcdefghijklmnopqrstuvwxyz
+    , abcdefghijklmnopqrstuvwxyz
+    , abcdefghijklmnopqrstuvwxyz
+    , abcdefghijklmnopqrstuvwxyz -> ()
 ;;
 
 type t =
@@ -340,40 +336,23 @@ let x =
 let foo a =
   match a with
   | None
-    ,
-    Some _
-    ,
-    [ 1; 2 ]
-    ,
-    3 :: []
-    ,
-    { x : _; y : _ }
-    ,
-    42
-    ,
-    _
-    ,
-    `Baz
-    ,
-    `Bar _
-    ,
-    (1 | 2)
-    ,
-    [| 1; 2 |]
-    ,
-    (3 : int)
-    ,
-    lazy _
-    ,
-    (module M)
-    ,
-    exception _
-    ,
-    [%bar baz]
-    ,
-    M.(A)
-    ,
-    M.(A 42) -> false
+    , Some _
+    , [ 1; 2 ]
+    , 3 :: []
+    , { x : _; y : _ }
+    , 42
+    , _
+    , `Baz
+    , `Bar _
+    , (1 | 2)
+    , [| 1; 2 |]
+    , (3 : int)
+    , lazy _
+    , (module M)
+    , exception _
+    , [%bar baz]
+    , M.(A)
+    , M.(A 42) -> false
 ;;
 
 let bar =
@@ -460,8 +439,7 @@ let _ = [%ext (1, 2, 3)]
 let _ =
   [%ext
     ( loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
-    ,
-      loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
+    , loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
     , 3 )]
 ;;
 

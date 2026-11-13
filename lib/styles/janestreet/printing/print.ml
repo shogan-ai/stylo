@@ -1252,19 +1252,22 @@ end = struct
 
   and pp_tuple ?preceeding closed pats =
     let pre_nest = Preceeding.implied_nest preceeding in
-    let comma_join a b = a ^^ pre_nest (break 0 ^^ S.comma ^/^ b) in
+    (* Like [;], there's no point in breaking after a [,]. *)
+    let comma = Preceeding.mk S.comma nbsp in
+    let comma_join a b = a ^^ pre_nest (break 0 ^^ b) in
     let pats =
       foldli
         (fun i acc pat ->
           if i = 0
           then Argument.pp_preceeded ?preceeding pp pat
-          else comma_join acc (Argument.pp pp pat))
+          else comma_join acc (Argument.pp_preceeded ~preceeding:comma pp pat))
         empty
         pats
     in
     match closed with
     | Closed -> pats
-    | Open -> comma_join pats S.dotdot
+    | Open ->
+      comma_join pats (Preceeding.group_with (Some comma) S.dotdot |> fst)
 
   and pp_arg ~pre_nest arg = group (break 1 ^^ pre_nest (nest 2 arg))
 
@@ -1938,7 +1941,8 @@ end = struct
 
   and pp_tuple ?preceeding elts =
     let pre_nest = Preceeding.implied_nest preceeding in
-    let comma = Preceeding.spaced S.comma in
+    (* Like [;], there's no point in breaking after a [,]. *)
+    let comma = Preceeding.mk S.comma nbsp in
     foldli
       (fun i acc exp ->
         if i = 0
@@ -2596,7 +2600,8 @@ end = struct
          tokens. *)
       Preceeding.(preceeding + tight (lparen ^^ space_when_multiline) ~indent)
     in
-    let comma = Preceeding.spaced (comma_aligner ^^ S.comma) in
+    (* Like [;], there's no point in breaking after a [,]. *)
+    let comma = Preceeding.mk (comma_aligner ^^ S.comma) nbsp in
     let join a b = a ^^ break 0 ^^ pre_nest b in
     let elts =
       foldli
