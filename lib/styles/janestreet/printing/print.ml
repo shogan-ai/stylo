@@ -1708,10 +1708,14 @@ end = struct
   and pp_match ~preceeding ~ext_attrs e cases =
     let match_, pre_nest =
       Ext_attribute.decorate S.match_ ext_attrs
+      |> group
       |> Preceeding.group_with preceeding
     in
     let cases = Case.pp_list cases in
-    group (match_ ^/^ pre_nest (nest 2 (group (pp e)) ^/^ S.with_))
+    (* The end of the line has its own group, so that what comes before [match]
+       (e.g. comments) doesn't affect its layout. *)
+    match_
+    ^^ group (break 1 ^^ pre_nest (nest 2 (group (pp e)) ^/^ S.with_))
     ^^ hardline
     ^^ pre_nest cases
 
