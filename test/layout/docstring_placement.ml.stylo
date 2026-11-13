@@ -25,17 +25,14 @@ module _ : sig
 
   (** M ds *)
   module M : sig
-
   end
 
   (** N ds *)
   module rec N : sig
-
   end
 
   (** O ds *)
   and O : sig
-
   end
 
   (** S ds *)
@@ -105,12 +102,10 @@ end = struct
 
   (** N ds *)
   module rec N : sig
-
   end = N
 
   (** O ds *)
   and O : sig
-
   end = O
 
   (** S ds *)

@@ -74,13 +74,11 @@ let consume_batch = function
       no_unix_err Unix.unlink fn;
       no_unix_err Unix.unlink (fn ^ ".parse-errors");
       no_unix_err Unix.rmdir (fn ^ ".failures");
-
     | _, WEXITED _ when not (Sys.file_exists (fn ^ ".failures")) ->
       (* the offending entries were saved in the directory passed with
          [--failures-dir]: no need to keep the batch around. *)
       no_unix_err Unix.unlink fn;
       no_unix_err Unix.unlink (fn ^ ".parse-errors");
-
     | _ -> ()
 ;; (* exited abnormally, keeping the file and its sidecars *)
 

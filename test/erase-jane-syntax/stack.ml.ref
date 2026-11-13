@@ -61,7 +61,6 @@ let f () = lazy "hello"
 module M = struct end
 
 module type S = sig
-
 end
 
 let f () = (module M : S)

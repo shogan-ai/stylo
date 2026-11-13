@@ -360,7 +360,6 @@ let rec print_parameter = function
         print_parameter arg')
       args;
     print_char ')';
-
   | Anonymous [ branch ] -> print_inline_branch 0 branch
   | Anonymous branches ->
     print_char '(';
