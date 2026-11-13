@@ -2384,6 +2384,7 @@ end = struct
   let pp_generic
     ?preceeding
     ?default
+    ?(default_indent = 2)
     legacy_modes
     arg_doc
     typ_constraint
@@ -2397,9 +2398,14 @@ end = struct
         preceeding
         (modes_legacy legacy_modes ^?^ arg_doc ^?^ typ_and_modes)
     in
-    pre_arg_ty_modes
-    ^?^ pre_nest
-    @@ nest 2 (optional (fun d -> S.equals ^/^ Expression.pp d) default)
+    (* The [=] of a default value stays on the same line as the argument. *)
+    match default with
+    | None -> pre_arg_ty_modes
+    | Some d ->
+      pre_arg_ty_modes
+      ^^ nbsp
+      ^^ S.equals
+      ^^ pre_nest (nest default_indent (group (break 1 ^^ Expression.pp d)))
   ;;
 
   let pp pp_arg arg =
@@ -2426,8 +2432,22 @@ end = struct
         ;
         } ->
       (if optional then S.qmark else S.tilde)
-      ^^ parenthesize
-           (pp_generic legacy_modes (string name) typ_constraint modes ?default)
+      ^^
+      if had_parens arg
+      then (
+        (* Indented to line up with what follows [~(] or [?(], except for the
+           default value. *)
+        let doc =
+          pp_generic
+            legacy_modes
+            (string name)
+            typ_constraint
+            modes
+            ?default
+            ~default_indent:1
+        in
+        group (S.lparen ^^ nest 2 doc ^^ hugging ~indent:2 S.rparen))
+      else pp_generic legacy_modes (string name) typ_constraint modes ?default
     | Parg_labelled
         { optional
         ; legacy_modes
