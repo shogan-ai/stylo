@@ -27,31 +27,31 @@ type constant =
   }
 and constant_desc =
   | Pconst_integer of string option * string * char option
-    (** Integer constants such as [3] [-3] [-3l] [3L] [3n].
+  (** Integer constants such as [3] [-3] [-3l] [3L] [3n].
 
-        Suffixes [[g-z][G-Z]] are accepted by the parser. Suffixes except ['l'],
-        ['L'] and ['n'] are rejected by the typechecker *)
+      Suffixes [[g-z][G-Z]] are accepted by the parser. Suffixes except ['l'],
+      ['L'] and ['n'] are rejected by the typechecker *)
   | Pconst_unboxed_integer of string option * string * char
-    (** Integer constants such as [#3] [#3l] [#3L] [#3n].
+  (** Integer constants such as [#3] [#3l] [#3L] [#3n].
 
-        A suffix [[g-z][G-Z]] is required by the parser. Suffixes except ['l'],
-        ['L'] and ['n'] are rejected by the typechecker *)
+      A suffix [[g-z][G-Z]] is required by the parser. Suffixes except ['l'],
+      ['L'] and ['n'] are rejected by the typechecker *)
   | Pconst_char of char * string (** Character such as ['c']. *)
   | Pconst_untagged_char of char * string (** Character such as [#'c']. *)
   | Pconst_string of string * Location.t * string option
-    (** Constant string such as ["constant"] or [{delim|other constant|delim}].
+  (** Constant string such as ["constant"] or [{delim|other constant|delim}].
 
-        The location span the content of the string, without the delimiters. *)
+      The location span the content of the string, without the delimiters. *)
   | Pconst_float of string option * string * char option
-    (** Float constant such as [3.4], [2e5] or [1.4e-4].
+  (** Float constant such as [3.4], [2e5] or [1.4e-4].
 
-        Suffixes [g-z][G-Z] are accepted by the parser. Suffixes except ['s']
-        are rejected by the typechecker. *)
+      Suffixes [g-z][G-Z] are accepted by the parser. Suffixes except ['s'] are
+      rejected by the typechecker. *)
   | Pconst_unboxed_float of string option * string * char option
-    (** Float constant such as [#3.4], [#2e5] or [#1.4e-4].
+  (** Float constant such as [#3.4], [#2e5] or [#1.4e-4].
 
-        Suffixes [g-z][G-Z] are accepted by the parser. Suffixes except ['s']
-        are rejected by the typechecker. *)
+      Suffixes [g-z][G-Z] are accepted by the parser. Suffixes except ['s'] are
+      rejected by the typechecker. *)
 
 type doc =
   | Docstring of
@@ -121,7 +121,7 @@ and payload =
   | PSig of signature (** [: SIG] in an attribute or an extension point *)
   | PTyp of core_type (** [: T] in an attribute or an extension point *)
   | PPat of pattern * expression option
-    (** [? P] or [? P when E], in an attribute or an extension point *)
+  (** [? P] or [? P when E], in an attribute or an extension point *)
   | PString of string * string
 and ext_attribute =
   { pea_ext : string list loc option
@@ -150,95 +150,95 @@ and arrow_arg =
 and core_type_desc =
   | Ptyp_any of jkind_annotation option (** [_] or [_ : k] *)
   | Ptyp_var of string * jkind_annotation option
-    (** A type variable such as ['a] or ['a : k] *)
+  (** A type variable such as ['a] or ['a : k] *)
   | Ptyp_arrow of
       { domain : arrow_arg
       ; codom_legacy_modes : modes
       ; codom_type : core_type
       ; codom_modes : modes
       }
-    (** [Ptyp_arrow(lbl, T1, M1, T2, M2)] represents:
-        - [T1 @ M1 -> T2 @ M2] when [lbl] is {{!arg_label.Nolabel}[Nolabel]},
-        - [~l:(T1 @ M1) -> (T2 @ M2)] when [lbl] is
-          {{!arg_label.Labelled}[Labelled]},
-        - [?l:(T1 @ M1) -> (T2 @ M2)] when [lbl] is
-          {{!arg_label.Optional}[Optional]}. *)
+  (** [Ptyp_arrow(lbl, T1, M1, T2, M2)] represents:
+      - [T1 @ M1 -> T2 @ M2] when [lbl] is {{!arg_label.Nolabel}[Nolabel]},
+      - [~l:(T1 @ M1) -> (T2 @ M2)] when [lbl] is
+        {{!arg_label.Labelled}[Labelled]},
+      - [?l:(T1 @ M1) -> (T2 @ M2)] when [lbl] is
+        {{!arg_label.Optional}[Optional]}. *)
   | Ptyp_tuple of (string option * core_type) list
-    (** [Ptyp_tuple(tl)] represents a product type:
-        - [T1 * ... * Tn] when [tl] is [(None, T1); ...; (None, Tn)]
-        - [L1:T1 * ... * Ln:Tn] when [tl] is [(Some L1, T1); ...; (Some Ln, Tn)]
-        - A mix, e.g., [L1:T1 * T2] when [tl] is [(Some L1, T1); (None, T2)]
+  (** [Ptyp_tuple(tl)] represents a product type:
+      - [T1 * ... * Tn] when [tl] is [(None, T1); ...; (None, Tn)]
+      - [L1:T1 * ... * Ln:Tn] when [tl] is [(Some L1, T1); ...; (Some Ln, Tn)]
+      - A mix, e.g., [L1:T1 * T2] when [tl] is [(Some L1, T1); (None, T2)]
 
-        Invariant: [n >= 2]. *)
+      Invariant: [n >= 2]. *)
   | Ptyp_unboxed_tuple of (string option * core_type) list
-    (** Unboxed tuple types:
-        [Ptyp_unboxed_tuple([(Some l1,P1);...;(Some l2,Pn)]] represents a
-        product type [#(l1:T1 * ... * l2:Tn)], and the labels are optional.
+  (** Unboxed tuple types: [Ptyp_unboxed_tuple([(Some l1,P1);...;(Some l2,Pn)]]
+      represents a product type [#(l1:T1 * ... * l2:Tn)], and the labels are
+      optional.
 
-        Invariant: [n >= 2]. *)
+      Invariant: [n >= 2]. *)
   | Ptyp_constr of core_type list * Longident.t loc
-    (** [Ptyp_constr(lident, l)] represents:
-        - [tconstr] when [l=[]],
-        - [T tconstr] when [l=[T]],
-        - [(T1, ..., Tn) tconstr] when [l=[T1 ; ... ; Tn]]. *)
+  (** [Ptyp_constr(lident, l)] represents:
+      - [tconstr] when [l=[]],
+      - [T tconstr] when [l=[T]],
+      - [(T1, ..., Tn) tconstr] when [l=[T1 ; ... ; Tn]]. *)
   | Ptyp_object of object_field list * closed_flag
-    (** [Ptyp_object([ l1:T1; ...; ln:Tn ], flag)] represents:
-        - [< l1:T1; ...; ln:Tn >] when [flag] is
-          {{!Asttypes.closed_flag.Closed}[Closed]},
-        - [< l1:T1; ...; ln:Tn; .. >] when [flag] is
-          {{!Asttypes.closed_flag.Open}[Open]}. *)
+  (** [Ptyp_object([ l1:T1; ...; ln:Tn ], flag)] represents:
+      - [< l1:T1; ...; ln:Tn >] when [flag] is
+        {{!Asttypes.closed_flag.Closed}[Closed]},
+      - [< l1:T1; ...; ln:Tn; .. >] when [flag] is
+        {{!Asttypes.closed_flag.Open}[Open]}. *)
   | Ptyp_class of core_type list * Longident.t loc
-    (** [Ptyp_class(tconstr, l)] represents:
-        - [#tconstr] when [l=[]],
-        - [T #tconstr] when [l=[T]],
-        - [(T1, ..., Tn) #tconstr] when [l=[T1 ; ... ; Tn]]. *)
+  (** [Ptyp_class(tconstr, l)] represents:
+      - [#tconstr] when [l=[]],
+      - [T #tconstr] when [l=[T]],
+      - [(T1, ..., Tn) #tconstr] when [l=[T1 ; ... ; Tn]]. *)
   | Ptyp_alias of core_type * string loc option * jkind_annotation option
-    (** [T as 'a] or [T as ('a : k)] or [T as (_ : k)].
+  (** [T as 'a] or [T as ('a : k)] or [T as (_ : k)].
 
-        Invariant: the name or jkind annotation is non-None. *)
+      Invariant: the name or jkind annotation is non-None. *)
   | Ptyp_variant of row_field list * closed_flag * label list option
-    (** [Ptyp_variant([`A;`B], flag, labels)] represents:
-        - [[ `A|`B ]] when [flag] is {{!Asttypes.closed_flag.Closed}[Closed]},
-          and [labels] is [None],
-        - [[> `A|`B ]] when [flag] is {{!Asttypes.closed_flag.Open}[Open]}, and
-          [labels] is [None],
-        - [[< `A|`B ]] when [flag] is {{!Asttypes.closed_flag.Closed}[Closed]},
-          and [labels] is [Some []],
-        - [[< `A|`B > `X `Y ]] when [flag] is
-          {{!Asttypes.closed_flag.Closed}[Closed]}, and [labels] is
-          [Some ["X";"Y"]]. *)
+  (** [Ptyp_variant([`A;`B], flag, labels)] represents:
+      - [[ `A|`B ]] when [flag] is {{!Asttypes.closed_flag.Closed}[Closed]}, and
+        [labels] is [None],
+      - [[> `A|`B ]] when [flag] is {{!Asttypes.closed_flag.Open}[Open]}, and
+        [labels] is [None],
+      - [[< `A|`B ]] when [flag] is {{!Asttypes.closed_flag.Closed}[Closed]},
+        and [labels] is [Some []],
+      - [[< `A|`B > `X `Y ]] when [flag] is
+        {{!Asttypes.closed_flag.Closed}[Closed]}, and [labels] is
+        [Some ["X";"Y"]]. *)
   | Ptyp_poly of bound_ty_var list * core_type
-    (** ['a1 ... 'an. T] [('a1 : k1) ... ('an : kn). T]
+  (** ['a1 ... 'an. T] [('a1 : k1) ... ('an : kn). T]
 
-        Can only appear in the following context:
-        - As the {!core_type} of a
-          {{!pattern_desc.Ppat_constraint}[Ppat_constraint]} node corresponding
-          to a constraint on a let-binding:
-          {[
-            let x : 'a1 ... 'an. T = e ...
-          ]}
+      Can only appear in the following context:
+      - As the {!core_type} of a
+        {{!pattern_desc.Ppat_constraint}[Ppat_constraint]} node corresponding to
+        a constraint on a let-binding:
+        {[
+          let x : 'a1 ... 'an. T = e ...
+        ]}
 
-        - Under {{!class_field_kind.Cfk_virtual}[Cfk_virtual]} for methods (not
-          values).
+      - Under {{!class_field_kind.Cfk_virtual}[Cfk_virtual]} for methods (not
+        values).
 
-        - As the {!core_type} of a
-          {{!class_type_field_desc.Pctf_method}[Pctf_method]} node.
+      - As the {!core_type} of a
+        {{!class_type_field_desc.Pctf_method}[Pctf_method]} node.
 
-        - As the {{!label_declaration.pld_type}[pld_type]} field of a
-          {!label_declaration}.
+      - As the {{!label_declaration.pld_type}[pld_type]} field of a
+        {!label_declaration}.
 
-        - As a {!core_type} of a {{!core_type_desc.Ptyp_object}[Ptyp_object]}
-          node.
+      - As a {!core_type} of a {{!core_type_desc.Ptyp_object}[Ptyp_object]}
+        node.
 
-        - As the {{!value_description.pval_type}[pval_type]} field of a
-          {!value_description}.
+      - As the {{!value_description.pval_type}[pval_type]} field of a
+        {!value_description}.
 
-        - As the {!core_type} of a
-          {{!function_param_desc.Pparam_val}[Param_val]}. *)
+      - As the {!core_type} of a {{!function_param_desc.Pparam_val}[Param_val]}.
+      *)
   | Ptyp_newlayout of string loc list * core_type
-    (** [layout_ a b c. T]
+  (** [layout_ a b c. T]
 
-        Introduces locally abstract layouts into scope. *)
+      Introduces locally abstract layouts into scope. *)
   | Ptyp_package of ext_attribute * package_type (** [(module S)]. *)
   | Ptyp_open of Longident.t loc * core_type (** [M.(T)] *)
   | Ptyp_quote of core_type (** [<[T]>] *)
@@ -267,18 +267,17 @@ and row_field =
   }
 and row_field_desc =
   | Rtag of string loc * bool * core_type list
-    (** [Rtag(`A, b, l)] represents:
-        - [`A] when [b] is [true] and [l] is [[]],
-        - [`A of T] when [b] is [false] and [l] is [[T]],
-        - [`A of T1 & .. & Tn] when [b] is [false] and [l] is [[T1;...Tn]],
-        - [`A of & T1 & .. & Tn] when [b] is [true] and [l] is [[T1;...Tn]].
+  (** [Rtag(`A, b, l)] represents:
+      - [`A] when [b] is [true] and [l] is [[]],
+      - [`A of T] when [b] is [false] and [l] is [[T]],
+      - [`A of T1 & .. & Tn] when [b] is [false] and [l] is [[T1;...Tn]],
+      - [`A of & T1 & .. & Tn] when [b] is [true] and [l] is [[T1;...Tn]].
 
-        - The [bool] field is true if the tag contains a constant (empty)
-          constructor.
-        - [&] occurs when several types are used for the same constructor (see
-          4.2 in the manual) *)
+      - The [bool] field is true if the tag contains a constant (empty)
+        constructor.
+      - [&] occurs when several types are used for the same constructor (see 4.2
+        in the manual) *)
   | Rinherit of core_type (** [[ | t ]] *)
-
 and object_field =
   { pof_desc : object_field_desc
   ; pof_loc : Location.t
@@ -304,79 +303,78 @@ and pattern_desc =
   | Ppat_any (** The pattern [_]. *)
   | Ppat_var of Longident.str_or_op loc (** A variable pattern such as [x] *)
   | Ppat_alias of pattern * Longident.str_or_op loc
-    (** An alias pattern such as [P as 'a] *)
+  (** An alias pattern such as [P as 'a] *)
   | Ppat_constant of constant
-    (** Patterns such as [1], ['a'], ["true"], [1.0], [1l], [1L], [1n] *)
+  (** Patterns such as [1], ['a'], ["true"], [1.0], [1l], [1L], [1n] *)
   | Ppat_interval of constant * constant
-    (** Patterns such as ['a'..'z'].
+  (** Patterns such as ['a'..'z'].
 
-        Other forms of interval are recognized by the parser but rejected by the
-        type-checker. *)
+      Other forms of interval are recognized by the parser but rejected by the
+      type-checker. *)
   | Ppat_unboxed_unit (** [#()] *)
   | Ppat_unboxed_bool of bool (** [#false] or [#true] *)
   | Ppat_unboxed_tuple of pattern argument list * closed_flag
-    (** Unboxed tuple patterns: [#(l1:P1, ..., ln:Pn)] is
-        [([(Some l1,P1);...;(Some l2,Pn)], Closed)], and the labels are
-        optional. An [Open] pattern ends in [..].
+  (** Unboxed tuple patterns: [#(l1:P1, ..., ln:Pn)] is
+      [([(Some l1,P1);...;(Some l2,Pn)], Closed)], and the labels are optional.
+      An [Open] pattern ends in [..].
 
-        Invariant:
-        - If Closed, [n >= 2]
-        - If Open, [n >= 1] *)
+      Invariant:
+      - If Closed, [n >= 2]
+      - If Open, [n >= 1] *)
   | Ppat_tuple of pattern argument list * Asttypes.closed_flag
-    (** [Ppat_tuple(pl, Closed)] represents
-        - [(P1, ..., Pn)] when [pl] is [(None, P1); ...; (None, Pn)]
-        - [(~L1:P1, ..., ~Ln:Pn)] when [pl] is
-          [(Some L1, P1); ...; (Some Ln, Pn)]
-        - A mix, e.g. [(~L1:P1, P2)] when [pl] is [(Some L1, P1); (None, P2)]
+  (** [Ppat_tuple(pl, Closed)] represents
+      - [(P1, ..., Pn)] when [pl] is [(None, P1); ...; (None, Pn)]
+      - [(~L1:P1, ..., ~Ln:Pn)] when [pl] is [(Some L1, P1); ...; (Some Ln, Pn)]
+      - A mix, e.g. [(~L1:P1, P2)] when [pl] is [(Some L1, P1); (None, P2)]
 
-        [Ppat_tuple(pl, Open)] is similar, but indicates the pattern
-        additionally ends in a [..].
+      [Ppat_tuple(pl, Open)] is similar, but indicates the pattern additionally
+      ends in a [..].
 
-        Invariant:
-        - If Closed, [n >= 2].
-        - If Open, [n >= 1]. *)
+      Invariant:
+      - If Closed, [n >= 2].
+      - If Open, [n >= 1]. *)
   | Ppat_construct of Longident.t loc * (bound_ty_var list * pattern) option
-    (** [Ppat_construct(C, args)] represents:
-        - [C] when [args] is [None],
-        - [C P] when [args] is [Some ([], P)]
-        - [C (P1, ..., Pn)] when [args] is [Some ([], Ppat_tuple [P1; ...; Pn])]
-        - [C (type a b) P] when [args] is [Some ([a, None; b, None], P)]
-        - [C (type (a : k) b) P] when [args] is [Some ([a, Some k; b, None], P)]
-        *)
+  (** [Ppat_construct(C, args)] represents:
+      - [C] when [args] is [None],
+      - [C P] when [args] is [Some ([], P)]
+      - [C (P1, ..., Pn)] when [args] is [Some ([], Ppat_tuple [P1; ...; Pn])]
+      - [C (type a b) P] when [args] is [Some ([a, None; b, None], P)]
+      - [C (type (a : k) b) P] when [args] is [Some ([a, Some k; b, None], P)]
+      *)
   | Ppat_variant of label * pattern option
-    (** [Ppat_variant(`A, pat)] represents:
-        - [`A] when [pat] is [None],
-        - [`A P] when [pat] is [Some P] *)
+  (** [Ppat_variant(`A, pat)] represents:
+      - [`A] when [pat] is [None],
+      - [`A P] when [pat] is [Some P] *)
   | Ppat_record of pattern record_field list * closed_flag
-    (** [Ppat_record([(l1, P1) ; ... ; (ln, Pn)], flag)] represents:
-        - [{ l1=P1; ...; ln=Pn }] when [flag] is
-          {{!Asttypes.closed_flag.Closed}[Closed]}
-        - [{ l1=P1; ...; ln=Pn; _}] when [flag] is
-          {{!Asttypes.closed_flag.Open}[Open]}
+  (** [Ppat_record([(l1, P1) ; ... ; (ln, Pn)], flag)] represents:
+      - [{ l1=P1; ...; ln=Pn }] when [flag] is
+        {{!Asttypes.closed_flag.Closed}[Closed]}
+      - [{ l1=P1; ...; ln=Pn; _}] when [flag] is
+        {{!Asttypes.closed_flag.Open}[Open]}
 
-        Invariant: [n > 0] *)
+      Invariant: [n > 0] *)
   | Ppat_record_unboxed_product of pattern record_field list * closed_flag
-    (** [Ppat_record_unboxed_product([(l1, P1) ; ... ; (ln, Pn)], flag)]
-        represents:
-        - [#{ l1=P1; ...; ln=Pn }] when [flag] is
-          {{!Asttypes.closed_flag.Closed}[Closed]}
-        - [#{ l1=P1; ...; ln=Pn; _}] when [flag] is
-          {{!Asttypes.closed_flag.Open}[Open]}
+  (** [Ppat_record_unboxed_product([(l1, P1) ; ... ; (ln, Pn)], flag)]
+      represents:
+      - [#{ l1=P1; ...; ln=Pn }] when [flag] is
+        {{!Asttypes.closed_flag.Closed}[Closed]}
+      - [#{ l1=P1; ...; ln=Pn; _}] when [flag] is
+        {{!Asttypes.closed_flag.Open}[Open]}
 
-        Invariant: [n > 0] *)
+      Invariant: [n > 0] *)
   | Ppat_array of mutable_flag * pattern list
-    (** Pattern [[| P1; ...; Pn |]] or [[: P1; ...; Pn :]] *)
+  (** Pattern [[| P1; ...; Pn |]] or [[: P1; ...; Pn :]] *)
   | Ppat_or of pattern * pattern (** Pattern [P1 | P2] *)
   | Ppat_constraint of pattern * core_type option * modes
-    (** [Ppat_constraint(tyopt, modes)] represents:
-        - [(P : ty @@ modes)] when [tyopt] is [Some ty]
-        - [(P @ modes)] when [tyopt] is [None] *)
+  (** [Ppat_constraint(tyopt, modes)] represents:
+      - [(P : ty @@ modes)] when [tyopt] is [Some ty]
+      - [(P @ modes)] when [tyopt] is [None] *)
   | Ppat_type of Longident.t loc (** Pattern [#tconst] *)
   | Ppat_lazy of pattern (** Pattern [lazy P] *)
   | Ppat_unpack of string option loc * package_type option
-    (** [Ppat_unpack(s)] represents:
-        - [(module P)] when [s] is [Some "P"]
-        - [(module _)] when [s] is [None] *)
+  (** [Ppat_unpack(s)] represents:
+      - [(module P)] when [s] is [Some "P"]
+      - [(module _)] when [s] is [None] *)
   | Ppat_exception of pattern (** Pattern [exception P] *)
   | Ppat_effect of pattern * pattern (* Pattern [effect P P] *)
   | Ppat_extension of extension (** Pattern [[%id]] *)
@@ -401,26 +399,26 @@ and expression =
 and expression_desc =
   | Pexp_ident of Longident.t loc (** Identifiers such as [x] and [M.x] *)
   | Pexp_constant of constant
-    (** Expressions constant such as [1], ['a'], ["true"], [1.0], [1l], [1L],
-        [1n] *)
+  (** Expressions constant such as [1], ['a'], ["true"], [1.0], [1l], [1L], [1n]
+      *)
   | Pexp_let of mutable_flag * rec_flag * value_binding list * expression
-    (** [Pexp_let(flag, [(P1,E1) ; ... ; (Pn,En)], E)] represents:
-        - [let P1 = E1 and ... and Pn = EN in E] when [flag] is
-          {{!Asttypes.rec_flag.Nonrecursive}[Nonrecursive]},
-        - [let rec P1 = E1 and ... and Pn = EN in E] when [flag] is
-          {{!Asttypes.rec_flag.Recursive}[Recursive]}. *)
+  (** [Pexp_let(flag, [(P1,E1) ; ... ; (Pn,En)], E)] represents:
+      - [let P1 = E1 and ... and Pn = EN in E] when [flag] is
+        {{!Asttypes.rec_flag.Nonrecursive}[Nonrecursive]},
+      - [let rec P1 = E1 and ... and Pn = EN in E] when [flag] is
+        {{!Asttypes.rec_flag.Recursive}[Recursive]}. *)
   | Pexp_function of function_param list * function_constraint * function_body
-    (** [Pexp_function ([P1; ...; Pn], C, body)] represents any construct
-        involving [fun] or [function], including:
-        - [fun P1 ... Pn -> E] when [body = Pfunction_body E]
-        - [fun P1 ... Pn -> function p1 -> e1 | ... | pm -> em] when
-          [body = Pfunction_cases [ p1 -> e1; ...; pm -> em ]] [C] represents a
-          type constraint or coercion placed immediately before the arrow, e.g.
-          [fun P1 ... Pn : ty -> ...] when [C = Some (Pconstraint ty)].
+  (** [Pexp_function ([P1; ...; Pn], C, body)] represents any construct
+      involving [fun] or [function], including:
+      - [fun P1 ... Pn -> E] when [body = Pfunction_body E]
+      - [fun P1 ... Pn -> function p1 -> e1 | ... | pm -> em] when
+        [body = Pfunction_cases [ p1 -> e1; ...; pm -> em ]] [C] represents a
+        type constraint or coercion placed immediately before the arrow, e.g.
+        [fun P1 ... Pn : ty -> ...] when [C = Some (Pconstraint ty)].
 
-        A function must have parameters: in [Pexp_function (params, _, body)],
-        if [params] does not contain a [Pparam_val _], [body] must be
-        [Pfunction_cases _]. *)
+      A function must have parameters: in [Pexp_function (params, _, body)], if
+      [params] does not contain a [Pparam_val _], [body] must be
+      [Pfunction_cases _]. *)
   | Pexp_prefix_apply of expression * expression
   | Pexp_add_or_sub of string * expression
   | Pexp_infix_apply of
@@ -429,117 +427,115 @@ and expression_desc =
       ; arg2 : expression
       }
   | Pexp_apply of expression * expression argument list
-    (** [Pexp_apply(E0, [(l1, E1) ; ... ; (ln, En)])] represents
-        [E0 ~l1:E1 ... ~ln:En]
+  (** [Pexp_apply(E0, [(l1, E1) ; ... ; (ln, En)])] represents
+      [E0 ~l1:E1 ... ~ln:En]
 
-        [li] can be {{!arg_label.Nolabel}[Nolabel]} (non labeled argument),
-        {{!arg_label.Labelled}[Labelled]} (labelled arguments) or
-        {{!arg_label.Optional}[Optional]} (optional argument).
+      [li] can be {{!arg_label.Nolabel}[Nolabel]} (non labeled argument),
+      {{!arg_label.Labelled}[Labelled]} (labelled arguments) or
+      {{!arg_label.Optional}[Optional]} (optional argument).
 
-        Invariant: [n > 0] *)
+      Invariant: [n > 0] *)
   | Pexp_match of expression * case list
-    (** [match E0 with P1 -> E1 | ... | Pn -> En] *)
+  (** [match E0 with P1 -> E1 | ... | Pn -> En] *)
   | Pexp_try of expression * case list
-    (** [try E0 with P1 -> E1 | ... | Pn -> En] *)
+  (** [try E0 with P1 -> E1 | ... | Pn -> En] *)
   | Pexp_unboxed_unit (** [#()] *)
   | Pexp_unboxed_bool of bool (** [#false] or [#true] *)
   | Pexp_tuple of expression argument list
-    (** [Pexp_tuple(el)] represents
-        - [(E1, ..., En)] when [el] is [(None, E1); ...; (None, En)]
-        - [(~L1:E1, ..., ~Ln:En)] when [el] is
-          [(Some L1, E1); ...; (Some Ln, En)]
-        - A mix, e.g., [(~L1:E1, E2)] when [el] is [(Some L1, E1); (None, E2)]
+  (** [Pexp_tuple(el)] represents
+      - [(E1, ..., En)] when [el] is [(None, E1); ...; (None, En)]
+      - [(~L1:E1, ..., ~Ln:En)] when [el] is [(Some L1, E1); ...; (Some Ln, En)]
+      - A mix, e.g., [(~L1:E1, E2)] when [el] is [(Some L1, E1); (None, E2)]
 
-        Invariant: [n >= 2] *)
+      Invariant: [n >= 2] *)
   | Pexp_unboxed_tuple of expression argument list
-    (** Unboxed tuple expressions:
-        [Pexp_unboxed_tuple([(Some l1,P1);...;(Some l2,Pn)])] represents
-        [#(l1:E1, ..., ln:En)], and the labels are optional.
+  (** Unboxed tuple expressions:
+      [Pexp_unboxed_tuple([(Some l1,P1);...;(Some l2,Pn)])] represents
+      [#(l1:E1, ..., ln:En)], and the labels are optional.
 
-        Invariant: [n >= 2] *)
+      Invariant: [n >= 2] *)
   | Pexp_construct of Longident.t loc * expression option
-    (** [Pexp_construct(C, exp)] represents:
-        - [C] when [exp] is [None],
-        - [C E] when [exp] is [Some E],
-        - [C (E1, ..., En)] when [exp] is [Some (Pexp_tuple[E1;...;En])] *)
+  (** [Pexp_construct(C, exp)] represents:
+      - [C] when [exp] is [None],
+      - [C E] when [exp] is [Some E],
+      - [C (E1, ..., En)] when [exp] is [Some (Pexp_tuple[E1;...;En])] *)
   | Pexp_variant of label * expression option
-    (** [Pexp_variant(`A, exp)] represents
-        - [`A] when [exp] is [None]
-        - [`A E] when [exp] is [Some E] *)
+  (** [Pexp_variant(`A, exp)] represents
+      - [`A] when [exp] is [None]
+      - [`A E] when [exp] is [Some E] *)
   | Pexp_record of expression option * expression record_field list
-    (** [Pexp_record(exp0, [(l1,P1) ; ... ; (ln,Pn)])] represents
-        - [{ l1=P1; ...; ln=Pn }] when [exp0] is [None]
-        - [{ E0 with l1=P1; ...; ln=Pn }] when [exp0] is [Some E0]
+  (** [Pexp_record(exp0, [(l1,P1) ; ... ; (ln,Pn)])] represents
+      - [{ l1=P1; ...; ln=Pn }] when [exp0] is [None]
+      - [{ E0 with l1=P1; ...; ln=Pn }] when [exp0] is [Some E0]
 
-        Invariant: [n > 0] *)
+      Invariant: [n > 0] *)
   | Pexp_record_unboxed_product of
       expression option
       *
       expression record_field list
-    (** [Pexp_record_unboxed_product(exp0, [(l1,P1) ; ... ; (ln,Pn)])]
-        represents
-        - [#{ l1=P1; ...; ln=Pn }] when [exp0] is [None]
-        - [#{ E0 with l1=P1; ...; ln=Pn }] when [exp0] is [Some E0]
+  (** [Pexp_record_unboxed_product(exp0, [(l1,P1) ; ... ; (ln,Pn)])] represents
+      - [#{ l1=P1; ...; ln=Pn }] when [exp0] is [None]
+      - [#{ E0 with l1=P1; ...; ln=Pn }] when [exp0] is [Some E0]
 
-        Invariant: [n > 0] *)
+      Invariant: [n > 0] *)
   | Pexp_field of expression * Longident.t loc (** [E.l] *)
   | Pexp_unboxed_field of expression * Longident.t loc (** [E.#l] *)
   | Pexp_setfield of expression * Longident.t loc * expression
-    (** [E1.l <- E2] *)
+  (** [E1.l <- E2] *)
   | Pexp_array of mutable_flag * expression list
-    (** [[| E1; ...; En |]] or [[: E1; ...; En :]] *)
+  (** [[| E1; ...; En |]] or [[: E1; ...; En :]] *)
   | Pexp_idx of block_access * unboxed_access list
-    (** [(BA1 UA1 UA2 ...)] e.g. [(.foo.#bar.#baz)] Above, BA1=.foo, UA1=.#bar,
-        and UA2=#.baz *)
+  (** [(BA1 UA1 UA2 ...)] e.g. [(.foo.#bar.#baz)] Above, BA1=.foo, UA1=.#bar,
+      and UA2=#.baz *)
   | Pexp_ifthenelse of expression * expression * expression option
-    (** [if E1 then E2 else E3] *)
+  (** [if E1 then E2 else E3] *)
   | Pexp_sequence of expression * expression (** [E1; E2] *)
   | Pexp_seq_empty of expression (** [E1;] *)
   | Pexp_while of expression * expression (** [while E1 do E2 done] *)
   | Pexp_for of pattern * expression * expression * direction_flag * expression
-    (** [Pexp_for(i, E1, E2, direction, E3)] represents:
-        - [for i = E1 to E2 do E3 done] when [direction] is
-          {{!Asttypes.direction_flag.Upto}[Upto]}
-        - [for i = E1 downto E2 do E3 done] when [direction] is
-          {{!Asttypes.direction_flag.Downto}[Downto]} *)
+  (** [Pexp_for(i, E1, E2, direction, E3)] represents:
+      - [for i = E1 to E2 do E3 done] when [direction] is
+        {{!Asttypes.direction_flag.Upto}[Upto]}
+      - [for i = E1 downto E2 do E3 done] when [direction] is
+        {{!Asttypes.direction_flag.Downto}[Downto]} *)
   | Pexp_constraint of expression * core_type option * modes
-    (** [(E : T @@ modes)] *)
+  (** [(E : T @@ modes)] *)
   | Pexp_coerce of expression * core_type option * core_type
-    (** [Pexp_coerce(E, from, T)] represents
-        - [(E :> T)] when [from] is [None],
-        - [(E : T0 :> T)] when [from] is [Some T0]. *)
+  (** [Pexp_coerce(E, from, T)] represents
+      - [(E :> T)] when [from] is [None],
+      - [(E : T0 :> T)] when [from] is [Some T0]. *)
   | Pexp_send of expression * string loc (** [E # m] *)
   | Pexp_new of Longident.t loc (** [new M.c] *)
   | Pexp_setvar of string loc * expression (** [x <- 2] *)
   | Pexp_override of (string loc * expression option) list
-    (** [{< x1 = E1; ...; xn = En >}] *)
+  (** [{< x1 = E1; ...; xn = En >}] *)
   | Pexp_letmodule of module_binding * expression
-    (** [let module M = ME in E] *)
+  (** [let module M = ME in E] *)
   | Pexp_letexception of extension_constructor * expression
-    (** [let exception C in E] *)
+  (** [let exception C in E] *)
   | Pexp_assert of expression
-    (** [assert E].
+  (** [assert E].
 
-        Note: [assert false] is treated in a special way by the type-checker. *)
+      Note: [assert false] is treated in a special way by the type-checker. *)
   | Pexp_lazy of expression (** [lazy E] *)
   | Pexp_object of class_structure (** [object ... end] *)
   | Pexp_pack of module_expr * package_type option
-    (** [(module ME)] or [(module ME : S)]. *)
+  (** [(module ME)] or [(module ME : S)]. *)
   | Pexp_dot_open of Longident.t loc * expression (** - [M.(E)] *)
   | Pexp_let_open of open_declaration * expression
-    (** - [let open M in E]
-        - [let open! M in E] *)
+  (** - [let open M in E]
+      - [let open! M in E] *)
   | Pexp_letop of letop
-    (** - [let* P = E0 in E1]
-          - [let* P0 = E00 and* P1 = E01 in E1] *)
+  (** - [let* P = E0 in E1]
+        - [let* P0 = E00 and* P1 = E01 in E1] *)
   | Pexp_extension of extension (** [[%id]] *)
   | Pexp_unreachable (** [.] *)
   | Pexp_stack of expression (** stack_ exp *)
   | Pexp_comprehension of comprehension_expression
-    (** [[? BODY ...CLAUSES... ?]], where:
-        - [?] is either [""] (list), [:] (immutable array), or [|] (array).
-        - [BODY] is an expression.
-        - [CLAUSES] is a series of [comprehension_clause]. *)
+  (** [[? BODY ...CLAUSES... ?]], where:
+      - [?] is either [""] (list), [:] (immutable array), or [|] (array).
+      - [BODY] is an expression.
+      - [CLAUSES] is a series of [comprehension_clause]. *)
   | Pexp_overwrite of expression * expression (** overwrite_ exp with exp *)
   | Pexp_quote of expression (** [<[E]>] *)
   | Pexp_splice of expression (** [$(E)] *)
@@ -561,7 +557,6 @@ and expression_desc =
   | Pexp_exclave of expression
   | Pexp_mode_legacy of mode loc * expression
   | Pexp_borrow of expression (** borrow_ exp *)
-
 and 'a record_field =
   { field_name : Longident.t loc
   ; typ : type_constraint option
@@ -609,38 +604,37 @@ and 'a argument =
   }
 and function_param_desc =
   | Pparam_val of pattern argument
-    (** [Pparam_val (lbl, exp0, P)] represents the parameter:
-        - [P] when [lbl] is {{!Asttypes.arg_label.Nolabel}[Nolabel]} and [exp0]
-          is [None]
-        - [~l:P] when [lbl] is {{!Asttypes.arg_label.Labelled}[Labelled l]} and
-          [exp0] is [None]
-        - [?l:P] when [lbl] is {{!Asttypes.arg_label.Optional}[Optional l]} and
-          [exp0] is [None]
-        - [?l:(P = E0)] when [lbl] is
-          {{!Asttypes.arg_label.Optional}[Optional l]} and [exp0] is [Some E0]
+  (** [Pparam_val (lbl, exp0, P)] represents the parameter:
+      - [P] when [lbl] is {{!Asttypes.arg_label.Nolabel}[Nolabel]} and [exp0] is
+        [None]
+      - [~l:P] when [lbl] is {{!Asttypes.arg_label.Labelled}[Labelled l]} and
+        [exp0] is [None]
+      - [?l:P] when [lbl] is {{!Asttypes.arg_label.Optional}[Optional l]} and
+        [exp0] is [None]
+      - [?l:(P = E0)] when [lbl] is {{!Asttypes.arg_label.Optional}[Optional l]}
+        and [exp0] is [Some E0]
 
-        Note: If [E0] is provided, only
-        {{!Asttypes.arg_label.Optional}[Optional]} is allowed. *)
+      Note: If [E0] is provided, only {{!Asttypes.arg_label.Optional}[Optional]}
+      is allowed. *)
   | Pparam_newtype of bound_ty_var
   | Pparam_newtypes of bound_ty_var list
-    (** [Pparam_newtype x] represents the parameter [(type x)]. [x] carries the
-        location of the identifier, whereas the [pparam_loc] on the enclosing
-        [function_param] node is the location of the [(type x)] as a whole.
+  (** [Pparam_newtype x] represents the parameter [(type x)]. [x] carries the
+      location of the identifier, whereas the [pparam_loc] on the enclosing
+      [function_param] node is the location of the [(type x)] as a whole.
 
-        Multiple parameters [(type a b c)] are represented as multiple
-        [Pparam_newtype] nodes, let's say:
-        {[
-          [ { pparam_kind = Pparam_newtype a; pparam_loc = loc1 }
-          ; { pparam_kind = Pparam_newtype b; pparam_loc = loc2 }
-          ; { pparam_kind = Pparam_newtype c; pparam_loc = loc3 }
-          ;
-          ]
-        ]}
-        Here, the first loc [loc1] is the location of [(type a b c)], and the
-        subsequent locs [loc2] and [loc3] are the same as [loc1], except marked
-        as ghost locations. The locations on [a], [b], [c], correspond to the
-        variables [a], [b], and [c] in the source code. *)
-
+      Multiple parameters [(type a b c)] are represented as multiple
+      [Pparam_newtype] nodes, let's say:
+      {[
+        [ { pparam_kind = Pparam_newtype a; pparam_loc = loc1 }
+        ; { pparam_kind = Pparam_newtype b; pparam_loc = loc2 }
+        ; { pparam_kind = Pparam_newtype c; pparam_loc = loc3 }
+        ;
+        ]
+      ]}
+      Here, the first loc [loc1] is the location of [(type a b c)], and the
+      subsequent locs [loc2] and [loc3] are the same as [loc1], except marked as
+      ghost locations. The locations on [a], [b], [c], correspond to the
+      variables [a], [b], and [c] in the source code. *)
 and function_param =
   { pparam_loc : Location.t
   ; pparam_desc : function_param_desc
@@ -655,15 +649,14 @@ and function_body =
 and function_body_desc =
   | Pfunction_body of expression
   | Pfunction_cases of ext_attribute * case list
-    (** In [Pfunction_cases (_, loc, attrs)], the location extends from the
-        start of the [function] keyword to the end of the last case. The
-        compiler will only use typechecking-related attributes from [attrs],
-        e.g. enabling or disabling a warning. *)
-
+  (** In [Pfunction_cases (_, loc, attrs)], the location extends from the start
+      of the [function] keyword to the end of the last case. The compiler will
+      only use typechecking-related attributes from [attrs], e.g. enabling or
+      disabling a warning. *)
 and type_constraint =
   | Pconstraint of core_type
   | Pcoerce of core_type option * core_type
-    (** See the comment on {{!expression_desc.Pexp_function}[Pexp_function]}. *)
+  (** See the comment on {{!expression_desc.Pexp_function}[Pexp_function]}. *)
 
 (** See the comment on {{!expression_desc.Pexp_function}[Pexp_function]}. *)
 and function_constraint =
@@ -677,20 +670,17 @@ and function_constraint =
 and block_access =
   | Baccess_field of Longident.t loc (** [.foo] *)
   | Baccess_block of mutable_flag * expression
-    (** Access using another block index: [.idx_imm(E)], [.idx_mut(E)] (usually
-        followed by unboxed accesses, to deepen the index). *)
-
-and unboxed_access =
-  | Uaccess_unboxed_field of Longident.t loc (** [.#foo] *)
-
+  (** Access using another block index: [.idx_imm(E)], [.idx_mut(E)] (usually
+      followed by unboxed accesses, to deepen the index). *)
+and unboxed_access = Uaccess_unboxed_field of Longident.t loc (** [.#foo] *)
 and comprehension_iterator =
   | Pcomp_range of
       { start : expression
       ; stop : expression
       ; direction : direction_flag
       }
-    (** "= START to STOP" (direction = Upto) "= START downto STOP" (direction =
-        Downto) *)
+  (** "= START to STOP" (direction = Upto) "= START downto STOP" (direction =
+      Downto) *)
   | Pcomp_in of expression (** "in EXPR" *)
 
 (** [@...] PAT (in/=) ... *)
@@ -704,9 +694,8 @@ and comprehension_clause_binding =
   }
 and comprehension_clause =
   | Pcomp_for of comprehension_clause_binding list
-    (** "for PAT (in/=) ... and PAT (in/=) ... and ..."; must be nonempty *)
+  (** "for PAT (in/=) ... and PAT (in/=) ... and ..."; must be nonempty *)
   | Pcomp_when of expression (** "when EXPR" *)
-
 and comprehension =
   { pcomp_body : expression (** The body/generator of the comprehension *)
   ; pcomp_clauses : comprehension_clause list
@@ -717,8 +706,8 @@ and comprehension =
 and comprehension_expression =
   | Pcomp_list_comprehension of comprehension (** [[BODY ...CLAUSES...]] *)
   | Pcomp_array_comprehension of mutable_flag * comprehension
-    (** [[|BODY ...CLAUSES...|]] (flag = Mutable) [[:BODY ...CLAUSES...:]] (flag
-        = Immutable) (only allowed with [-extension immutable_arrays]) *)
+  (** [[|BODY ...CLAUSES...|]] (flag = Mutable) [[:BODY ...CLAUSES...:]] (flag =
+      Immutable) (only allowed with [-extension immutable_arrays]) *)
 
 (** {2 Value descriptions} *)
 
@@ -793,7 +782,7 @@ and type_kind =
   | Ptype_variant of constructor_declaration list
   | Ptype_record of label_declaration list (** Invariant: non-empty list *)
   | Ptype_record_unboxed_product of label_declaration list
-    (** Invariant: non-empty list *)
+  (** Invariant: non-empty list *)
   | Ptype_open
 
 (** - [{ ...; l: T; ... }] when {{!label_declaration.pld_mutable}[pld_mutable]}
@@ -835,16 +824,16 @@ and constructor_argument =
 and constructor_arguments =
   | Pcstr_tuple of constructor_argument list
   | Pcstr_record of label_declaration list
-    (** Values of type {!constructor_declaration} represents the constructor
-        arguments of:
-        - [C of T1 * ... * Tn] when [res = None], and
-          [args = Pcstr_tuple [T1; ... ; Tn]],
-        - [C: T0] when [res = Some T0], and [args = Pcstr_tuple []],
-        - [C: T1 * ... * Tn -> T0] when [res = Some T0], and
-          [args = Pcstr_tuple [T1; ... ; Tn]],
-        - [C of {...}] when [res = None], and [args = Pcstr_record [...]],
-        - [C: {...} -> T0] when [res = Some T0], and
-          [args = Pcstr_record [...]]. *)
+  (** Values of type {!constructor_declaration} represents the constructor
+      arguments of:
+      - [C of T1 * ... * Tn] when [res = None], and
+        [args = Pcstr_tuple [T1; ... ; Tn]],
+      - [C: T0] when [res = Some T0], and [args = Pcstr_tuple []],
+      - [C: T1 * ... * Tn -> T0] when [res = Some T0], and
+        [args = Pcstr_tuple [T1; ... ; Tn]],
+      - [C of {...}] when [res = None], and [args = Pcstr_record [...]],
+      - [C: {...} -> T0] when [res = Some T0], and [args = Pcstr_record [...]].
+      *)
 
 (** Definition of new extensions constructors for the extensive sum type [t]
     ([type t += ...]). *)
@@ -881,7 +870,7 @@ and type_exception =
   }
 and extension_constructor_kind =
   | Pext_decl of bound_ty_var list * constructor_arguments * core_type option
-    (** [Pext_decl(existentials, c_args, t_opt)]
+  (** [Pext_decl(existentials, c_args, t_opt)]
           describes a new extension constructor. It can be:
           - [C of T1 * ... * Tn] when:
                {ul {- [existentials] is [[]],}
@@ -901,7 +890,7 @@ and extension_constructor_kind =
                    {- [t_opt] is [Some T0].}}
        *)
   | Pext_rebind of Longident.t loc
-    (** [Pext_rebind(D)] re-export the constructor [D] with the new name [C] *)
+  (** [Pext_rebind(D)] re-export the constructor [D] with the new name [C] *)
 
 (** [kind_ name] or [kind_ name = k] *)
 and jkind_declaration =
@@ -927,14 +916,14 @@ and class_type =
   }
 and class_type_desc =
   | Pcty_constr of core_type list * Longident.t loc
-    (** - [c]
-          - [['a1, ..., 'an] c] *)
+  (** - [c]
+        - [['a1, ..., 'an] c] *)
   | Pcty_signature of attributes * class_signature (** [object ... end] *)
   | Pcty_arrow of arrow_arg * class_type
-    (** [Pcty_arrow(lbl, T, CT)] represents:
-        - [T -> CT] when [lbl] is {{!arg_label.Nolabel}[Nolabel]},
-        - [~l:T -> CT] when [lbl] is {{!arg_label.Labelled}[Labelled l]},
-        - [?l:T -> CT] when [lbl] is {{!arg_label.Optional}[Optional l]}. *)
+  (** [Pcty_arrow(lbl, T, CT)] represents:
+      - [T -> CT] when [lbl] is {{!arg_label.Nolabel}[Nolabel]},
+      - [~l:T -> CT] when [lbl] is {{!arg_label.Labelled}[Labelled l]},
+      - [?l:T -> CT] when [lbl] is {{!arg_label.Optional}[Optional l]}. *)
   | Pcty_extension of extension (** [%id] *)
   | Pcty_open of open_description * class_type (** [let open M in CT] *)
 
@@ -960,16 +949,16 @@ and class_type_field_desc =
       attributes
       *
       (string loc * mutable_flag * virtual_flag * core_type)
-    (** [val x: T] *)
+  (** [val x: T] *)
   | Pctf_method of
       attributes
       *
       (string loc * private_flag * virtual_flag * core_type)
-    (** [method x: T]
+  (** [method x: T]
 
-        Note: [T] can be a {{!core_type_desc.Ptyp_poly}[Ptyp_poly]}. *)
+      Note: [T] can be a {{!core_type_desc.Ptyp_poly}[Ptyp_poly]}. *)
   | Pctf_constraint of attributes * (core_type * core_type)
-    (** [constraint T1 = T2] *)
+  (** [constraint T1 = T2] *)
   | Pctf_attribute of attribute (** [[\@\@\@id]] *)
   | Pctf_extension of extension (** [[%%id]] *)
   | Pctf_docstring of doc
@@ -1010,30 +999,30 @@ and class_expr =
   }
 and class_expr_desc =
   | Pcl_constr of core_type list * Longident.t loc
-    (** [c] and [['a1, ..., 'an] c] *)
+  (** [c] and [['a1, ..., 'an] c] *)
   | Pcl_structure of class_structure (** [object ... end] *)
   | Pcl_fun of pattern argument list * class_expr
-    (** [Pcl_fun(lbl, exp0, P, CE)] represents:
-        - [fun P -> CE] when [lbl] is {{!arg_label.Nolabel}[Nolabel]} and [exp0]
-          is [None],
-        - [fun ~l:P -> CE] when [lbl] is {{!arg_label.Labelled}[Labelled l]} and
-          [exp0] is [None],
-        - [fun ?l:P -> CE] when [lbl] is {{!arg_label.Optional}[Optional l]} and
-          [exp0] is [None],
-        - [fun ?l:(P = E0) -> CE] when [lbl] is
-          {{!arg_label.Optional}[Optional l]} and [exp0] is [Some E0]. *)
+  (** [Pcl_fun(lbl, exp0, P, CE)] represents:
+      - [fun P -> CE] when [lbl] is {{!arg_label.Nolabel}[Nolabel]} and [exp0]
+        is [None],
+      - [fun ~l:P -> CE] when [lbl] is {{!arg_label.Labelled}[Labelled l]} and
+        [exp0] is [None],
+      - [fun ?l:P -> CE] when [lbl] is {{!arg_label.Optional}[Optional l]} and
+        [exp0] is [None],
+      - [fun ?l:(P = E0) -> CE] when [lbl] is
+        {{!arg_label.Optional}[Optional l]} and [exp0] is [Some E0]. *)
   | Pcl_apply of class_expr * expression argument list
-    (** [Pcl_apply(CE, [(l1,E1) ; ... ; (ln,En)])] represents
-        [CE ~l1:E1 ... ~ln:En]. [li] can be empty (non labeled argument) or
-        start with [?] (optional argument).
+  (** [Pcl_apply(CE, [(l1,E1) ; ... ; (ln,En)])] represents
+      [CE ~l1:E1 ... ~ln:En]. [li] can be empty (non labeled argument) or start
+      with [?] (optional argument).
 
-        Invariant: [n > 0] *)
+      Invariant: [n > 0] *)
   | Pcl_let of rec_flag * value_binding list * class_expr
-    (** [Pcl_let(rec, [(P1, E1); ... ; (Pn, En)], CE)] represents:
-        - [let P1 = E1 and ... and Pn = EN in CE] when [rec] is
-          {{!Asttypes.rec_flag.Nonrecursive}[Nonrecursive]},
-        - [let rec P1 = E1 and ... and Pn = EN in CE] when [rec] is
-          {{!Asttypes.rec_flag.Recursive}[Recursive]}. *)
+  (** [Pcl_let(rec, [(P1, E1); ... ; (Pn, En)], CE)] represents:
+      - [let P1 = E1 and ... and Pn = EN in CE] when [rec] is
+        {{!Asttypes.rec_flag.Nonrecursive}[Nonrecursive]},
+      - [let rec P1 = E1 and ... and Pn = EN in CE] when [rec] is
+        {{!Asttypes.rec_flag.Recursive}[Recursive]}. *)
   | Pcl_constraint of class_expr * class_type (** [(CE : CT)] *)
   | Pcl_extension of extension (** [[%id]] *)
   | Pcl_open of open_description * class_expr (** [let open M in CE] *)
@@ -1057,35 +1046,35 @@ and class_field =
   }
 and class_field_desc =
   | Pcf_inherit of override_flag * attributes * class_expr * string loc option
-    (** [Pcf_inherit(flag, CE, s)] represents:
-        - [inherit CE] when [flag] is {{!Asttypes.override_flag.Fresh}[Fresh]}
-          and [s] is [None],
-        - [inherit CE as x] when [flag] is
-          {{!Asttypes.override_flag.Fresh}[Fresh]} and [s] is [Some x],
-        - [inherit! CE] when [flag] is
-          {{!Asttypes.override_flag.Override}[Override]} and [s] is [None],
-        - [inherit! CE as x] when [flag] is
-          {{!Asttypes.override_flag.Override}[Override]} and [s] is [Some x] *)
+  (** [Pcf_inherit(flag, CE, s)] represents:
+      - [inherit CE] when [flag] is {{!Asttypes.override_flag.Fresh}[Fresh]} and
+        [s] is [None],
+      - [inherit CE as x] when [flag] is
+        {{!Asttypes.override_flag.Fresh}[Fresh]} and [s] is [Some x],
+      - [inherit! CE] when [flag] is
+        {{!Asttypes.override_flag.Override}[Override]} and [s] is [None],
+      - [inherit! CE as x] when [flag] is
+        {{!Asttypes.override_flag.Override}[Override]} and [s] is [Some x] *)
   | Pcf_val of attributes * (string loc * mutable_flag * class_field_kind)
-    (** [Pcf_val(x,flag, kind)] represents:
-        - [val x = E] when [flag] is
-          {{!Asttypes.mutable_flag.Immutable}[Immutable]} and [kind] is
-          {{!class_field_kind.Cfk_concrete}[Cfk_concrete(Fresh, E)]}
-        - [val virtual x: T] when [flag] is
-          {{!Asttypes.mutable_flag.Immutable}[Immutable]} and [kind] is
-          {{!class_field_kind.Cfk_virtual}[Cfk_virtual(T)]}
-        - [val mutable x = E] when [flag] is
-          {{!Asttypes.mutable_flag.Mutable}[Mutable]} and [kind] is
-          {{!class_field_kind.Cfk_concrete}[Cfk_concrete(Fresh, E)]}
-        - [val mutable virtual x: T] when [flag] is
-          {{!Asttypes.mutable_flag.Mutable}[Mutable]} and [kind] is
-          {{!class_field_kind.Cfk_virtual}[Cfk_virtual(T)]} *)
+  (** [Pcf_val(x,flag, kind)] represents:
+      - [val x = E] when [flag] is
+        {{!Asttypes.mutable_flag.Immutable}[Immutable]} and [kind] is
+        {{!class_field_kind.Cfk_concrete}[Cfk_concrete(Fresh, E)]}
+      - [val virtual x: T] when [flag] is
+        {{!Asttypes.mutable_flag.Immutable}[Immutable]} and [kind] is
+        {{!class_field_kind.Cfk_virtual}[Cfk_virtual(T)]}
+      - [val mutable x = E] when [flag] is
+        {{!Asttypes.mutable_flag.Mutable}[Mutable]} and [kind] is
+        {{!class_field_kind.Cfk_concrete}[Cfk_concrete(Fresh, E)]}
+      - [val mutable virtual x: T] when [flag] is
+        {{!Asttypes.mutable_flag.Mutable}[Mutable]} and [kind] is
+        {{!class_field_kind.Cfk_virtual}[Cfk_virtual(T)]} *)
   | Pcf_method of attributes * (string loc * private_flag * class_field_kind)
-    (** - [method x = E]
-        - [method virtual x: T] ([T] can be a
-          {{!core_type_desc.Ptyp_poly}[Ptyp_poly]}) *)
+  (** - [method x = E]
+      - [method virtual x: T] ([T] can be a
+        {{!core_type_desc.Ptyp_poly}[Ptyp_poly]}) *)
   | Pcf_constraint of attributes * (core_type * core_type)
-    (** [constraint T1 = T2] *)
+  (** [constraint T1 = T2] *)
   | Pcf_initializer of attributes * expression (** [initializer E] *)
   | Pcf_attribute of attribute (** [[\@\@\@id]] *)
   | Pcf_extension of extension (** [[%%id]] *)
@@ -1109,7 +1098,7 @@ and module_type_desc =
   | Pmty_ident of Longident.t loc (** [Pmty_ident(S)] represents [S] *)
   | Pmty_signature of attributes * signature (** [sig[@attrs] ... end] *)
   | Pmty_functor of attributes * functor_parameter list * module_type * modes
-    (** [functor(X : MT1 @@ modes) -> MT2 @ modes] *)
+  (** [functor(X : MT1 @@ modes) -> MT2 @ modes] *)
   | Pmty_functor_type of functor_parameter list * module_type * modes
   | Pmty_with of module_type * with_constraint list (** [MT with ...] *)
   | Pmty_typeof of attributes * module_expr (** [module type of ME] *)
@@ -1126,9 +1115,9 @@ and functor_parameter =
 and functor_parameter_desc =
   | Unit (** [()] *)
   | Named of string option loc * module_type * modes
-    (** [Named(name, MT)] represents:
-        - [(X : MT @@ modes)] when [name] is [Some X],
-        - [(_ : MT @@ modes)] when [name] is [None] *)
+  (** [Named(name, MT)] represents:
+      - [(X : MT @@ modes)] when [name] is [Some X],
+      - [(_ : MT @@ modes)] when [name] is [None] *)
   | Unnamed of module_type * modes (* only appears in module types *)
 
 and signature =
@@ -1144,27 +1133,27 @@ and signature_item =
   }
 and signature_item_desc =
   | Psig_value of value_description
-    (** - [val x: T]
-          - [external x: T = "s1" ... "sn"] *)
+  (** - [val x: T]
+        - [external x: T = "s1" ... "sn"] *)
   | Psig_type of rec_flag * type_declaration list
-    (** [type t1 = ... and ... and tn  = ...] *)
+  (** [type t1 = ... and ... and tn  = ...] *)
   | Psig_typesubst of type_declaration list
-    (** [type t1 := ... and ... and tn := ...] *)
+  (** [type t1 := ... and ... and tn := ...] *)
   | Psig_typext of type_extension (** [type t1 += ...] *)
   | Psig_exception of type_exception (** [exception C of T] *)
   | Psig_module of module_declaration (** [module X = M] and [module X : MT] *)
   | Psig_modsubst of module_substitution (** [module X := M] *)
   | Psig_recmodule of module_declaration list
-    (** [module rec X1 : MT1 and ... and Xn : MTn] *)
+  (** [module rec X1 : MT1 and ... and Xn : MTn] *)
   | Psig_modtype of module_type_declaration
-    (** [module type S = MT] and [module type S] *)
+  (** [module type S = MT] and [module type S] *)
   | Psig_modtypesubst of module_type_declaration (** [module type S :=  ...] *)
   | Psig_open of open_description (** [open X] *)
   | Psig_include of include_description * modalities (** [include MT] *)
   | Psig_class of class_description list
-    (** [class c1 : ... and ... and cn : ...] *)
+  (** [class c1 : ... and ... and cn : ...] *)
   | Psig_class_type of class_type_declaration list
-    (** [class type ct1 = ... and ... and ctn = ...] *)
+  (** [class type ct1 = ... and ... and ctn = ...] *)
   | Psig_attribute of attribute (** [[\@\@\@id]] *)
   | Psig_extension of toplevel_extension
   | Psig_jkind of jkind_declaration (** [kind_ name] or [kind_ name = k] *)
@@ -1273,24 +1262,24 @@ and with_constraint_desc =
       core_type
       *
       ptype_constraint list
-    (** [with type X.t = ...]
+  (** [with type X.t = ...]
 
-        Note: the last component of the Longident.t must match the name of the
-        type_declaration. *)
+      Note: the last component of the Longident.t must match the name of the
+      type_declaration. *)
   | Pwith_module of Longident.t loc * Longident.t loc
-    (** [with module X.Y = Z] *)
+  (** [with module X.Y = Z] *)
   | Pwith_modtype of Longident.t loc * module_type
-    (** [with module type X.Y = Z] *)
+  (** [with module type X.Y = Z] *)
   | Pwith_jkind of Longident.t loc * jkind_annotation
-    (** [with kind_ X.k = ...] *)
+  (** [with kind_ X.k = ...] *)
   | Pwith_modtypesubst of Longident.t loc * module_type
-    (** [with module type X.Y := sig end] *)
+  (** [with module type X.Y := sig end] *)
   | Pwith_typesubst of ptype_params * Longident.t loc * core_type
-    (** [with type X.t := ..., same format as [Pwith_type]] *)
+  (** [with type X.t := ..., same format as [Pwith_type]] *)
   | Pwith_modsubst of Longident.t loc * Longident.t loc
-    (** [with module X.Y := Z] *)
+  (** [with module X.Y := Z] *)
   | Pwith_jkindsubst of Longident.t loc * jkind_annotation
-    (** [with kind_ X.k := ...] *)
+  (** [with kind_ X.k := ...] *)
 
 (** {2 Value expressions for the module language} *)
 
@@ -1305,13 +1294,13 @@ and module_expr_desc =
   | Pmod_ident of Longident.t loc (** [X] *)
   | Pmod_structure of attributes * structure (** [struct[@attrs] ... end] *)
   | Pmod_functor of attributes * functor_parameter list * module_expr
-    (** [functor [@attr] (X : MT1) (X2 : MT2) -> ME] *)
+  (** [functor [@attr] (X : MT1) (X2 : MT2) -> ME] *)
   | Pmod_apply of module_expr * module_expr (** [ME1(ME2)] *)
   | Pmod_apply_unit of module_expr (** [ME1()] *)
   | Pmod_constraint of module_expr * module_type option * modes
-    (** - [(ME : MT @@ modes)]
-        - [(ME @ modes)]
-        - [(ME : MT)] *)
+  (** - [(ME : MT @@ modes)]
+      - [(ME @ modes)]
+      - [(ME : MT)] *)
   | Pmod_unpack of
       attributes
       *
@@ -1320,7 +1309,7 @@ and module_expr_desc =
       package_type option
       *
       package_type option
-    (** [(val E)] *)
+  (** [(val E)] *)
   | Pmod_extension of extension (** [[%id]] *)
   | Pmod_parens of
       module_expr
@@ -1347,29 +1336,29 @@ and structure_item =
 and structure_item_desc =
   | Pstr_eval of expression * attributes (** [E] *)
   | Pstr_value of rec_flag * value_binding list
-    (** [Pstr_value(rec, [(P1, E1 ; ... ; (Pn, En))])] represents:
-        - [let P1 = E1 and ... and Pn = EN] when [rec] is
-          {{!Asttypes.rec_flag.Nonrecursive}[Nonrecursive]},
-        - [let rec P1 = E1 and ... and Pn = EN ] when [rec] is
-          {{!Asttypes.rec_flag.Recursive}[Recursive]}. *)
+  (** [Pstr_value(rec, [(P1, E1 ; ... ; (Pn, En))])] represents:
+      - [let P1 = E1 and ... and Pn = EN] when [rec] is
+        {{!Asttypes.rec_flag.Nonrecursive}[Nonrecursive]},
+      - [let rec P1 = E1 and ... and Pn = EN ] when [rec] is
+        {{!Asttypes.rec_flag.Recursive}[Recursive]}. *)
   | Pstr_primitive of value_description
-    (** - [val x: T]
-          - [external x: T = "s1" ... "sn" ] *)
+  (** - [val x: T]
+        - [external x: T = "s1" ... "sn" ] *)
   | Pstr_type of rec_flag * type_declaration list
-    (** [type t1 = ... and ... and tn = ...] *)
+  (** [type t1 = ... and ... and tn = ...] *)
   | Pstr_typext of type_extension (** [type t1 += ...] *)
   | Pstr_exception of type_exception
-    (** - [exception C of T]
-          - [exception C = M.X] *)
+  (** - [exception C of T]
+        - [exception C = M.X] *)
   | Pstr_module of module_binding (** [module X = ME] *)
   | Pstr_recmodule of module_binding list
-    (** [module rec X1 = ME1 and ... and Xn = MEn] *)
+  (** [module rec X1 = ME1 and ... and Xn = MEn] *)
   | Pstr_modtype of module_type_declaration (** [module type S = MT] *)
   | Pstr_open of open_declaration (** [open X] *)
   | Pstr_class of class_declaration list
-    (** [class c1 = ... and ... and cn = ...] *)
+  (** [class c1 = ... and ... and cn = ...] *)
   | Pstr_class_type of class_type_declaration list
-    (** [class type ct1 = ... and ... and ctn = ...] *)
+  (** [class type ct1 = ... and ... and ctn = ...] *)
   | Pstr_include of include_declaration (** [include ME] *)
   | Pstr_attribute of attribute (** [[\@\@\@id]] *)
   | Pstr_extension of toplevel_extension
@@ -1384,14 +1373,14 @@ and value_constraint =
       { ground : core_type option
       ; coercion : core_type
       }
-    (** - [Pvc_constraint { locally_abstract_univars=[]; typ}] is a simple type
-          constraint on a value binding: [ let x : typ]
-        - More generally, in [Pvc_constraint { locally_abstract_univars; typ}]
-          [locally_abstract_univars] is the list of locally abstract type
-          variables in [ let x: type a ... . typ ]
-        - [Pvc_coercion { ground=None; coercion }] represents [let x :> typ]
-        - [Pvc_coercion { ground=Some g; coercion }] represents
-          [let x : g :> typ] *)
+  (** - [Pvc_constraint { locally_abstract_univars=[]; typ}] is a simple type
+        constraint on a value binding: [ let x : typ]
+      - More generally, in [Pvc_constraint { locally_abstract_univars; typ}]
+        [locally_abstract_univars] is the list of locally abstract type
+        variables in [ let x: type a ... . typ ]
+      - [Pvc_coercion { ground=None; coercion }] represents [let x :> typ]
+      - [Pvc_coercion { ground=Some g; coercion }] represents [let x : g :> typ]
+      *)
 
 (** [let modes pat params : type_constraint @@ ret_modes = exp] *)
 and value_binding =
@@ -1430,11 +1419,11 @@ and module_binding =
 and jkind_annotation_desc =
   | Pjk_default
   | Pjk_abbreviation of Longident.t loc
-    (** [Pjk_abbreviation A] represents an abbreviation [A] (like [value]) *)
+  (** [Pjk_abbreviation A] represents an abbreviation [A] (like [value]) *)
   | Pjk_operator of jkind_annotation * string loc list
-    (** [Pjk_operator(K, [SA1; ...; SAn])] represents the layout [K SA1 ... SAn]
-        where [K] is an arbitrary kind and each [SAi] is a scannable axis
-        annotation (like [non_pointer]). *)
+  (** [Pjk_operator(K, [SA1; ...; SAn])] represents the layout [K SA1 ... SAn]
+      where [K] is an arbitrary kind and each [SAi] is a scannable axis
+      annotation (like [non_pointer]). *)
   (* CR layouts v2.8: [mod] can have only layouts on the left, not full kind
      annotations. We may want to narrow this type some. *)
   | Pjk_mod of jkind_annotation * modes
@@ -1454,7 +1443,6 @@ and jkind_annotation =
 type toplevel_phrase =
   | Ptop_def of structure
   | Ptop_dir of toplevel_directive (** [#use], [#load] ... *)
-
 and toplevel_directive =
   { pdir_name : string loc
   ; pdir_arg : directive_argument option
@@ -1467,8 +1455,8 @@ and directive_argument =
   }
 and directive_argument_desc =
   | Pdir_string of string * string option
-    (** Same as for [Pconst_string]: the optional string is the delimiter of
-        quoted strings. *)
+  (** Same as for [Pconst_string]: the optional string is the delimiter of
+      quoted strings. *)
   | Pdir_int of string * char option
   | Pdir_ident of Longident.t
   | Pdir_bool of bool

@@ -29,8 +29,8 @@ type softness =
 type whitespace =
   | Line_break of softness (** Cf {!softness} *)
   | Break of int * softness
-    (** [Break (n, softness)] prints as [n] spaces in flat mode, and behaves as
-        a [Line_break softness] otherwise. *)
+  (** [Break (n, softness)] prints as [n] spaces in flat mode, and behaves as a
+      [Line_break softness] otherwise. *)
   | Non_breakable (** a simple space. *)
 
 (** Some leaves of the document can "vanish" under certain conditions. For
@@ -45,8 +45,8 @@ type t = private
   | Empty
   | Directive of pseudo_token
   | Token of pseudo_token can_vanish
-    (** N.B. if the [vanishing_cond] is not [None], then [Token] must correspond
-        to an "optional" token. *)
+  (** N.B. if the [vanishing_cond] is not [None], then [Token] must correspond
+      to an "optional" token. *)
   | Comment of
       { source_comment_id : int
       ; doc : pseudo_token

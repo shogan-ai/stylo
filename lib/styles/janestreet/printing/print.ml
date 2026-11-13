@@ -2917,7 +2917,7 @@ end = struct
               ^/^ Core_type.pp ct)
     in
     Attribute.attach ~extra_nest:pre_nest ~attrs (group constr)
-    |> Doc.attach ~extra_nest:pre_nest ?post_doc
+    |> Doc.attach ~possibly_ambiguous:false ?post_doc
     |> group
   ;;
 end
@@ -4152,12 +4152,11 @@ and Layout_module_binding : sig
         ; main : t
         ; stop : t
         }
-      (** Meant for [struct/sig .. end]: we try to keep [start] on the same line
-          as what preceeds it, [main] is indented, [stop] is not.
+    (** Meant for [struct/sig .. end]: we try to keep [start] on the same line
+        as what preceeds it, [main] is indented, [stop] is not.
 
-          N.B. also used for value bindings in cases such as
-          [let f = function ...], there [start = function] and [stop] is empty.
-          *)
+        N.B. also used for value bindings in cases such as
+        [let f = function ...], there [start = function] and [stop] is empty. *)
 
   (** either map the sole part, or the stop part *)
   val map_rhs_end : (t -> t) -> rhs -> rhs

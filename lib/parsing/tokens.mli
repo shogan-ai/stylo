@@ -16,9 +16,9 @@ type token := Parser_tokens.token
 type attachment =
   | Before
   | After
-    (** A comment is either attached to the token before or after it. This
-        attachement decision is made by the lexer (cf {!Lexer.Staged_comments}).
-        *)
+  (** A comment is either attached to the token before or after it. This
+      attachement decision is made by the lexer (cf {!Lexer.Staged_comments}).
+      *)
 
 type comment =
   { text : string
@@ -34,13 +34,13 @@ type comment =
 
 type desc =
   | Token of token * bool
-    (** the bool marks whether the token is optional or not. Fresh from the
-        lexer the value will always be [false], but this can be changed by a
-        "normalisation" function (which can also just synthesize such optional
-        nodes).
+  (** the bool marks whether the token is optional or not. Fresh from the lexer
+      the value will always be [false], but this can be changed by a
+      "normalisation" function (which can also just synthesize such optional
+      nodes).
 
-        This optional status is matched by a twin flag on document leaves (cf
-        [../print/document/core.mli]). *)
+      This optional status is matched by a twin flag on document leaves (cf
+      [../print/document/core.mli]). *)
   | Comment of comment
   | Lexer_directive of Lexer_directive.t
   | Child_node
