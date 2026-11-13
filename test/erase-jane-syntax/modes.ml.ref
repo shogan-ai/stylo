@@ -497,7 +497,11 @@ module LATs = struct
       .  (* fff *) b (* ggg *) (* hhh *) (* iii *)
       -> (* jjj *) c (* kkk *) (* lll *) (* mmm *) (* nnn *) (* ooo *)
     = (* ppp *)
-    fun (* qqq *) x -> y
+    fun
+      (* qqq *)
+      x
+      ->
+    y
   ;;
 end
 

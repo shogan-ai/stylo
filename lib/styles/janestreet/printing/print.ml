@@ -1567,11 +1567,33 @@ end = struct
         |> Preceeding.group_with preceeding
       in
       let fun_and_params =
-        let params = flow_map (break 1) Function_param.pp params in
-        let constr = Function_constraint.pp constr in
-        fun_
-        ^/^ pre_nest
-        @@ nest 2 (group (params ^/^ group (constr ^?^ S.rarrow)))
+        (* If [fun params : constr ->] doesn't fit, [->] goes on the next line.
+           If [fun params : constr] still doesn't fit, so does [: constr], lined
+           up with [->]. If [fun params] doesn't fit either, each parameter goes
+           on its own line, starting with the first, lined up with the [->]. *)
+        (* Comments right after [fun] go on their own lines. *)
+        let comments_after_fun, hint =
+          flush_comments
+            ~pull_preceeding_comments:true
+            ~ws_before:hardline
+            ~ws_after:hardline
+        in
+        let params =
+          group
+            (pre_nest
+               (nest
+                  2
+                  (vanishing_whitespace comments_after_fun (break 1)
+                   ^^ separate_map (break 1) Function_param.pp params)))
+        in
+        let constr =
+          match Function_constraint.pp constr with
+          | Empty -> empty
+          | constr -> pre_nest (nest 2 (break 1 ^^ group constr))
+        in
+        group
+          (group (fun_ ^^ pre_nest (nest 2 hint) ^^ params ^^ constr)
+           ^^ pre_nest (nest 2 (break 1 ^^ S.rarrow)))
       in
       let function_or_empty, cases_or_body = Function_body.pp_parts body in
       let fun_and_function =
