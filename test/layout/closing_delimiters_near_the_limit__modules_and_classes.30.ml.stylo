@@ -391,8 +391,7 @@ let _ =
 
 let _ =
   (module
-    M :
-      Saaaaaaaaaaaaaaa)
+    M : Saaaaaaaaaaaaaaa)
 ;;
 
 let _ = (module M : S (* c *))
@@ -407,8 +406,7 @@ let _ =
 
 let _ =
   (module
-    M :
-      Saaaaaaa (* c *))
+    M : Saaaaaaa (* c *))
 ;;
 
 class c = (d : ctaaaaaaaaaaaa)

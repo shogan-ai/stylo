@@ -1799,12 +1799,15 @@ end = struct
       | None -> me_parts
       | Some c ->
         Layout_module_binding.map_rhs_end
-          (fun t -> group (t ^/^ nest 2 S.colon) ^/^ nest 2 (Module_type.pp c))
+          (fun t ->
+            group (t ^/^ nest 2 (S.colon ^^ nbsp ^^ nest 2 (Module_type.pp c))))
           me_parts
     in
     group
       (match pack_parts with
        | Single_part { equal_or_colon = _; body = me_and_ty } ->
+         (* If the module expression doesn't fit, it starts on the line after
+            [(module]. *)
          lparen_module
          ^/^ pre_nest (nest 2 me_and_ty ^^ hugging ~indent:2 S.rparen)
        | Three_parts { equal_or_colon = _; start; main; stop } ->
