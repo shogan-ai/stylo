@@ -3916,45 +3916,50 @@ end
 and With_constraint : sig
   val pp : with_constraint -> t
 end = struct
+  (* The left-hand side and [=] or [:=] stay on one line; if the right-hand side
+     doesn't fit after them, it goes on the next line, indented. *)
+  let layout lhs eq rhs = group (group (lhs ^/^ eq) ^/^ nest 2 rhs)
+
   let pp wc =
-    group
-    @@
     match wc.wc_desc with
     | Pwith_type (params, lid, priv, ct, cstrs) ->
-      S.type_
-      ^/^ Type_constructor.pp_decl wc.wc_tokens params (longident lid.txt)
-      ^/^ S.equals
-      ^?^ private_ priv
-      ^?^ Core_type.pp ct
-      ^?^ Type_declaration.pp_constraints cstrs
+      layout
+        (S.type_
+         ^/^ Type_constructor.pp_decl wc.wc_tokens params (longident lid.txt))
+        S.equals
+        (private_ priv
+         ^?^ Core_type.pp ct
+         ^?^ Type_declaration.pp_constraints cstrs)
     | Pwith_module (lid1, lid2) ->
-      S.module_ ^/^ longident lid1.txt ^/^ S.equals ^/^ longident lid2.txt
+      layout (S.module_ ^/^ longident lid1.txt) S.equals (longident lid2.txt)
     | Pwith_modtype (lid, mty) ->
-      S.module_
-      ^/^ S.type_
-      ^/^ longident lid.txt
-      ^/^ S.equals
-      ^/^ Module_type.pp mty
+      layout
+        (S.module_ ^/^ S.type_ ^/^ longident lid.txt)
+        S.equals
+        (Module_type.pp mty)
     | Pwith_jkind (lid, jk) ->
-      S.kind__ ^/^ longident lid.txt ^/^ S.equals ^/^ Jkind_annotation.pp jk
+      layout (S.kind__ ^/^ longident lid.txt) S.equals (Jkind_annotation.pp jk)
     | Pwith_modtypesubst (lid, mty) ->
-      S.module_
-      ^/^ S.type_
-      ^/^ longident lid.txt
-      ^/^ S.colon_equals
-      ^/^ Module_type.pp mty
+      layout
+        (S.module_ ^/^ S.type_ ^/^ longident lid.txt)
+        S.colon_equals
+        (Module_type.pp mty)
     | Pwith_typesubst (params, lid, ct) ->
-      S.type_
-      ^/^ Type_constructor.pp_decl wc.wc_tokens params (longident lid.txt)
-      ^/^ S.colon_equals
-      ^/^ Core_type.pp ct
+      layout
+        (S.type_
+         ^/^ Type_constructor.pp_decl wc.wc_tokens params (longident lid.txt))
+        S.colon_equals
+        (Core_type.pp ct)
     | Pwith_modsubst (lid1, lid2) ->
-      S.module_ ^/^ longident lid1.txt ^/^ S.colon_equals ^/^ longident lid2.txt
+      layout
+        (S.module_ ^/^ longident lid1.txt)
+        S.colon_equals
+        (longident lid2.txt)
     | Pwith_jkindsubst (lid, jk) ->
-      S.kind__
-      ^/^ longident lid.txt
-      ^/^ S.colon_equals
-      ^/^ Jkind_annotation.pp jk
+      layout
+        (S.kind__ ^/^ longident lid.txt)
+        S.colon_equals
+        (Jkind_annotation.pp jk)
   ;;
 end
 
