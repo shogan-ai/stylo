@@ -3560,7 +3560,9 @@ end = struct
     let name, pre_nest = Preceeding.group_with (Some preceeding) name in
     let doc =
       match Module_type.as_rhs mty with
-      | Single_part mty -> group (name ^/^ pre_nest (S.colon ^/^ mty.body))
+      | Single_part mty ->
+        (* The [:] stays with the module type that follows it. *)
+        group (name ^/^ pre_nest (S.colon ^^ nbsp ^^ nest 2 mty.body))
       | Three_parts { equal_or_colon = _; start; main; stop } ->
         group
           (group (name ^/^ pre_nest (group (nest 2 S.colon ^/^ start)))
