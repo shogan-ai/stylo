@@ -23,8 +23,7 @@ let normalize_struct_semisemi str =
     | t :: tokens ->
       match t.Tokens.desc with
       | Token (EOF, _) (* TODO: filter this out earlier in the pipeline... *)
-      | Lexer_directive _
-      | Comment _ -> t :: walk_both items tokens
+      | Lexer_directive _ | Comment _ -> t :: walk_both items tokens
       | Token _ ->
         (* No tokens appart from SEMISEMI at this level, and we removed them
            already. *)

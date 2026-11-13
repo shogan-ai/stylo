@@ -2252,24 +2252,25 @@ end = struct
   (* we only nest the pattern, not the pipes (there might be several due to
      or-patterns). *)
   let pp_pattern pipe p =
-    let rec split_top_or p =
+    let rec split_top_or ~cmt_before p =
       match p.ppat_desc with
       | Ppat_or (p1, p2) ->
         (* N.B. we're sure there's no attribute here, one needs parens to attach
            an attribute to an or pattern in ocaml. So the attribute would be on
            a Ppat_parens above the Ppat_or. *)
-        split_top_or p1 @ split_top_or p2
-      | _ -> [ p ]
+        split_top_or ~cmt_before p1
+        @ split_top_or
+            ~cmt_before:(comment_attached_to_first_child p.ppat_tokens)
+            p2
+      | _ -> [ cmt_before, p ]
     in
-    let pipe_pre = Some (Preceeding.spaced S.pipe) in
+    let pipe_pre = Some (Preceeding.mk S.pipe nbsp) in
     let first_pre = if pipe then pipe_pre else None in
-    split_top_or p
-    |> List.fold_left
-         (fun (acc, preceeding) pat ->
-           let p = Pattern.pp ?preceeding pat in
-           acc ^?^ p, pipe_pre)
-         (empty, first_pre)
-    |> fst
+    split_top_or ~cmt_before:false p
+    |> List.mapi (fun i (cmt_before, pat) ->
+      let preceeding = if i = 0 then first_pre else pipe_pre in
+      cmt_before, Pattern.pp ?preceeding pat)
+    |> or_alternatives
   ;;
 
   let pp { pc_lhs; pc_guard; pc_rhs; pc_tokens; pc_loc = _ } =
