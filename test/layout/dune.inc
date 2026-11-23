@@ -239,6 +239,16 @@
   (action (diff %{dep:comments__comment_after_a_record_fields_value.ml.stylo} %{dep:comments__comment_after_a_record_fields_value.ml.out})))
 
 (rule
+  (target comments__comment_after_the_brace_or_semicolon_of_a_record_pattern.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_after_the_brace_or_semicolon_of_a_record_pattern.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_after_the_brace_or_semicolon_of_a_record_pattern.ml.stylo} %{dep:comments__comment_after_the_brace_or_semicolon_of_a_record_pattern.ml.out})))
+
+(rule
   (target comments__comment_attached_to_an_or_pattern_alternative.ml.out)
   (action
     (with-stdout-to %{target}
@@ -257,6 +267,16 @@
 (rule
   (alias runtest)
   (action (diff %{dep:comments__comment_before_a_closing_parenthesis.ml.stylo} %{dep:comments__comment_before_a_closing_parenthesis.ml.out})))
+
+(rule
+  (target comments__comment_before_a_let_in_parentheses.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_before_a_let_in_parentheses.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_before_a_let_in_parentheses.ml.stylo} %{dep:comments__comment_before_a_let_in_parentheses.ml.out})))
 
 (rule
   (target comments__comment_before_a_match.ml.out)
@@ -399,6 +419,16 @@
   (action (diff %{dep:expressions_patterns_and_types__empty_immutable_array_pattern.ml.stylo} %{dep:expressions_patterns_and_types__empty_immutable_array_pattern.ml.out})))
 
 (rule
+  (target expressions_patterns_and_types__exclave_after_a_fun_arrow.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:expressions_patterns_and_types__exclave_after_a_fun_arrow.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__exclave_after_a_fun_arrow.ml.stylo} %{dep:expressions_patterns_and_types__exclave_after_a_fun_arrow.ml.out})))
+
+(rule
   (target expressions_patterns_and_types__format_string.ml.out)
   (action
     (with-stdout-to %{target}
@@ -449,6 +479,16 @@
   (action (diff %{dep:expressions_patterns_and_types__labelled_fun_with_parameters_and_a_return_type.ml.stylo} %{dep:expressions_patterns_and_types__labelled_fun_with_parameters_and_a_return_type.ml.out})))
 
 (rule
+  (target expressions_patterns_and_types__list_element_that_doesnt_fit_after_the_semicolon.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:expressions_patterns_and_types__list_element_that_doesnt_fit_after_the_semicolon.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__list_element_that_doesnt_fit_after_the_semicolon.ml.stylo} %{dep:expressions_patterns_and_types__list_element_that_doesnt_fit_after_the_semicolon.ml.out})))
+
+(rule
   (target expressions_patterns_and_types__local_fun_as_the_last_argument.ml.out)
   (action
     (with-stdout-to %{target}
@@ -477,6 +517,16 @@
 (rule
   (alias runtest)
   (action (diff %{dep:expressions_patterns_and_types__one_line_top_level_let_with_a_doc_comment.ml.stylo} %{dep:expressions_patterns_and_types__one_line_top_level_let_with_a_doc_comment.ml.out})))
+
+(rule
+  (target expressions_patterns_and_types__poly_variant_tag_that_doesnt_fit_after_the_pipe.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:expressions_patterns_and_types__poly_variant_tag_that_doesnt_fit_after_the_pipe.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__poly_variant_tag_that_doesnt_fit_after_the_pipe.ml.stylo} %{dep:expressions_patterns_and_types__poly_variant_tag_that_doesnt_fit_after_the_pipe.ml.out})))
 
 (rule
   (target expressions_patterns_and_types__refutation_case.ml.out)
@@ -527,6 +577,26 @@
 (rule
   (alias runtest)
   (action (diff %{dep:expressions_patterns_and_types__stack.ml.stylo} %{dep:expressions_patterns_and_types__stack.ml.out})))
+
+(rule
+  (target expressions_patterns_and_types__trailing_function_after_arguments_on_their_own_lines.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:expressions_patterns_and_types__trailing_function_after_arguments_on_their_own_lines.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__trailing_function_after_arguments_on_their_own_lines.ml.stylo} %{dep:expressions_patterns_and_types__trailing_function_after_arguments_on_their_own_lines.ml.out})))
+
+(rule
+  (target expressions_patterns_and_types__unboxed_tuple_pattern_that_doesnt_fit.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:expressions_patterns_and_types__unboxed_tuple_pattern_that_doesnt_fit.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__unboxed_tuple_pattern_that_doesnt_fit.ml.stylo} %{dep:expressions_patterns_and_types__unboxed_tuple_pattern_that_doesnt_fit.ml.out})))
 
 (rule
   (target ext_attributes.ml.out)
@@ -717,6 +787,16 @@
 (rule
   (alias runtest)
   (action (diff %{dep:modules_and_functors__module_x_f_struct_and_include_f_struct.ml.stylo} %{dep:modules_and_functors__module_x_f_struct_and_include_f_struct.ml.out})))
+
+(rule
+  (target modules_and_functors__packed_module_with_a_constraint_that_doesnt_fit.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:modules_and_functors__packed_module_with_a_constraint_that_doesnt_fit.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:modules_and_functors__packed_module_with_a_constraint_that_doesnt_fit.ml.stylo} %{dep:modules_and_functors__packed_module_with_a_constraint_that_doesnt_fit.ml.out})))
 
 (rule
   (target modules_and_functors__with_type_constraints_after_a_module_type.ml.out)
