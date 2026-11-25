@@ -149,6 +149,16 @@
   (action (diff %{dep:blankline_preservation.ml.stylo} %{dep:blankline_preservation.ml.out})))
 
 (rule
+  (target breaking_longidents.20.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 20 %{dep:breaking_longidents.20.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:breaking_longidents.20.ml.stylo} %{dep:breaking_longidents.20.ml.out})))
+
+(rule
   (target case_and_comment.40.ml.out)
   (action
     (with-stdout-to %{target}
