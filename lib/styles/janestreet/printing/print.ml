@@ -51,12 +51,20 @@ let str_or_op (so : Longident.str_or_op) =
 ;;
 
 let rec longident (l : Longident.t) =
-  match l.desc with
-  | Lident so -> str_or_op so
-  | Ldot (lid, s) -> longident lid.txt ^^ S.dot ^^ str_or_op s.txt
-  | Lapply (l1, l2) ->
-    (* Like dotted paths, functor applications in paths are never split. *)
-    longident l1.txt ^^ S.lparen ^^ longident l2.txt ^^ S.rparen
+  let rec aux (l : Longident.t) =
+    (* Returns the leftmost chunk, and the rest of the path. *)
+    match l.desc with
+    | Lident so -> str_or_op so, empty
+    | Ldot (lid, s) ->
+      let leftmost, rest = aux lid.txt in
+      leftmost, rest ^^ S.dot ^^ break 0 ^^ str_or_op s.txt
+    | Lapply (l1, l2) ->
+      let leftmost, rest = aux l1.txt in
+      ( leftmost
+      , rest ^^ break 0 ^^ group (S.lparen ^^ longident l2.txt ^^ S.rparen) )
+  in
+  let leftmost_chunk, rest = aux l in
+  group (leftmost_chunk ^^ nest 2 rest)
 ;;
 
 let constr_ident = function
