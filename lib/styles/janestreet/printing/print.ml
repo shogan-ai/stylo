@@ -872,13 +872,11 @@ end = struct
 
   and package_type ?preceeding ext_attrs mty =
     let module_ = Ext_attribute.decorate S.module_ ext_attrs in
-    let pre_lparen_module, pre_nest =
-      Preceeding.group_with preceeding (S.lparen ^^ module_)
-    in
     (* [(module S] stays on one line. *)
-    pre_lparen_module
-    ^^ nbsp
-    ^^ pre_nest (nest 2 (Module_type.pp mty) ^^ S.rparen)
+    let preceeding, pre_nest =
+      Preceeding.(preceeding + spaced ~indent:2 (S.lparen ^^ module_))
+    in
+    Module_type.pp ~preceeding mty ^^ pre_nest S.rparen
 
   and pp_object ?preceeding fields closed =
     let lt, pre_nest = Preceeding.group_with preceeding S.lt in
@@ -3323,22 +3321,36 @@ end
 
 
 and Module_type : sig
-  val pp : module_type -> t
+  val pp : ?preceeding:Preceeding.t -> module_type -> t
   val as_rhs : module_type -> Layout_module_binding.rhs
 end = struct
-  let rec pp_desc = function
-    | Pmty_ident lid -> longident lid.txt
-    | Pmty_signature (attrs, sg) -> Signature.pp ~attrs sg
+  let rec pp_desc ?preceeding = function
+    | Pmty_ident lid ->
+      Preceeding.group_with preceeding (longident lid.txt) |> fst
+    | Pmty_signature (attrs, sg) -> Signature.pp ?preceeding ~attrs sg
     | Pmty_functor (attrs, fps, mty, modes) ->
-      Attribute.attach ~attrs S.functor_
-      ^/^ separate_map (break 1) Functor_parameter.pp fps
-      ^/^ S.rarrow
-      ^/^ with_modes ~modes (pp mty)
+      let functor_, pre_nest =
+        Preceeding.group_with preceeding (Attribute.attach ~attrs S.functor_)
+      in
+      functor_
+      ^/^ pre_nest
+            (separate_map (break 1) Functor_parameter.pp fps
+             ^/^ S.rarrow
+             ^/^ with_modes ~modes (pp mty))
     | Pmty_functor_type (fps, mty, modes) ->
-      separate_map (break 1) Functor_parameter.pp_type fps
-      ^/^ S.rarrow
-      ^/^ with_modes ~modes (pp mty)
+      let pre_nest = Preceeding.implied_nest preceeding in
+      let fps =
+        List.mapi
+          (fun i fp ->
+            if i = 0
+            then Functor_parameter.pp_type ?preceeding fp
+            else pre_nest (Functor_parameter.pp_type fp))
+          fps
+      in
+      separate (break 1) fps
+      ^/^ pre_nest (S.rarrow ^/^ with_modes ~modes (pp mty))
     | Pmty_with (mty, cstrs) ->
+      let pre_nest = Preceeding.implied_nest preceeding in
       let flatness = flatness_tracker () in
       let vspace = vanishing_whitespace (Condition.flat flatness) nbsp in
       let _last_and, cstrs =
@@ -3349,17 +3361,28 @@ end = struct
           (S.with_, empty)
           cstrs
       in
-      group ~flatness (pp mty ^?^ cstrs)
+      group ~flatness (pp ?preceeding mty ^?^ pre_nest cstrs)
     | Pmty_typeof (attrs, me) ->
       let kws = S.module_ ^/^ S.type_ ^/^ S.of_ in
-      Attribute.attach (group kws) ~attrs ^/^ Module_expr.pp me
-    | Pmty_extension ext -> Extension.pp ext
-    | Pmty_alias lid -> longident lid.txt
-    | Pmty_strengthen (mty, lid) -> pp mty ^/^ S.with_ ^/^ longident lid.txt
-    | Pmty_parens mty -> parens (pp mty)
+      let kws, pre_nest =
+        Preceeding.group_with preceeding (Attribute.attach (group kws) ~attrs)
+      in
+      kws ^/^ pre_nest (Module_expr.pp me)
+    | Pmty_extension ext -> Extension.pp ?preceeding ext
+    | Pmty_alias lid ->
+      Preceeding.group_with preceeding (longident lid.txt) |> fst
+    | Pmty_strengthen (mty, lid) ->
+      let pre_nest = Preceeding.implied_nest preceeding in
+      pp ?preceeding mty ^/^ pre_nest (S.with_ ^/^ longident lid.txt)
+    | Pmty_parens mty ->
+      let lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
+      group (pp ~preceeding:lparen mty ^^ pre_nest S.rparen)
 
-  and pp { pmty_desc; pmty_attributes; pmty_loc = _; pmty_tokens = _ } =
-    pp_desc pmty_desc |> Attribute.attach ~attrs:pmty_attributes
+  and pp
+    ?preceeding
+    { pmty_desc; pmty_attributes; pmty_loc = _; pmty_tokens = _ }
+    =
+    pp_desc ?preceeding pmty_desc |> Attribute.attach ~attrs:pmty_attributes
   ;;
 
   let as_rhs
@@ -3385,43 +3408,51 @@ end = struct
 end
 
 and Functor_parameter : sig
-  val pp : functor_parameter -> t
-  val pp_type : functor_parameter -> t
+  val pp : ?preceeding:Preceeding.t -> functor_parameter -> t
+  val pp_type : ?preceeding:Preceeding.t -> functor_parameter -> t
 end = struct
-  let pp_named name mty =
-    match Module_type.as_rhs mty with
-    | Single_part mty -> group (name ^/^ S.colon ^/^ mty.body)
-    | Three_parts { equal_or_colon = _; start; main; stop } ->
-      group
-        (group (name ^/^ group (nest 2 S.colon ^/^ start))
-         ^/^ nest 2 main
-         ^/^ stop)
+  let pp_named ~preceeding name mty =
+    let name, pre_nest = Preceeding.group_with (Some preceeding) name in
+    let doc =
+      match Module_type.as_rhs mty with
+      | Single_part mty -> group (name ^/^ pre_nest (S.colon ^/^ mty.body))
+      | Three_parts { equal_or_colon = _; start; main; stop } ->
+        group
+          (group (name ^/^ pre_nest (group (nest 2 S.colon ^/^ start)))
+           ^/^ pre_nest (nest 2 main ^/^ stop))
+    in
+    doc, pre_nest
   ;;
 
-  let pp { pfp_desc; pfp_loc = _; pfp_tokens = _ } =
+  let pp_inside_parens ~preceeding { pfp_desc; pfp_loc = _; pfp_tokens = _ } =
     match pfp_desc with
-    | Unit -> empty
+    | Unit -> Preceeding.group_with (Some preceeding) empty |> fst
     | Named (lbl, mty, modes) ->
       let name =
         match lbl.txt with
         | None -> S.underscore
         | Some s -> string s
       in
-      with_modes (pp_named name mty) ~modes
+      let named, pre_nest = pp_named ~preceeding name mty in
+      with_modes named ~modes ~extra_nest:pre_nest
     | Unnamed _ -> assert false
   ;;
 
-  let pp fp = parens (pp fp)
+  let pp ?preceeding fp =
+    let lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
+    group (pp_inside_parens ~preceeding:lparen fp ^^ pre_nest S.rparen)
+  ;;
 
-  let pp_type = function
+  let pp_type ?preceeding = function
     | { pfp_desc = Unnamed (mty, modes); _ } ->
-      with_modes (Module_type.pp mty) ~modes
-    | fp -> pp fp
+      let pre_nest = Preceeding.implied_nest preceeding in
+      with_modes (Module_type.pp ?preceeding mty) ~modes ~extra_nest:pre_nest
+    | fp -> pp ?preceeding fp
   ;;
 end
 
 and Signature : sig
-  val pp : ?attrs:attributes -> signature -> t
+  val pp : ?preceeding:Preceeding.t -> ?attrs:attributes -> signature -> t
   val pp_parts : ?attrs:attributes -> signature -> t * t * t
   val pp_interface : signature -> t
 end = struct
@@ -3476,9 +3507,12 @@ end = struct
     , S.end_ )
   ;;
 
-  let pp ?attrs sg =
+  let pp ?preceeding ?attrs sg =
     let sig_with_mods, items, end_ = pp_parts ?attrs sg in
-    prefix sig_with_mods items ^/^ end_
+    let sig_with_mods, pre_nest =
+      Preceeding.group_with preceeding sig_with_mods
+    in
+    prefix sig_with_mods (pre_nest items) ^/^ pre_nest end_
   ;;
 
   let pp_interface sg =
