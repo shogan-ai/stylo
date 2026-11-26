@@ -1695,16 +1695,26 @@ end = struct
       ; pexp_desc = Pexp_parens { exp = e; optional = false }
       ; _
       } ->
+      (* I believe this will render as:
+         {v
+           Foo.(
+             expr
+           )
+         v}
+         when it doesn't fit, whereas if we only had the second case (which
+         falls through to pp_parens) we'd get:
+         {v
+           Foo.
+             ( expr )
+         v}
+         That might just be more consistent. *)
       lid
       ^^ S.dot
       ^^ S.lparen
       ^^ break 0
       ^^ pre_nest (nest 2 @@ pp e)
       ^^ S.rparen
-    | _ ->
-      (* [M.[ ... ]] and [M.{ ... }]: if they don't fit, the list or record
-         starts on the next line, indented. *)
-      lid ^^ S.dot ^^ pre_nest (nest 2 (break 0 ^^ pp e))
+    | _ -> lid ^^ S.dot ^^ pre_nest (nest 2 (break 0 ^^ pp e))
 
   and pp_pack ~preceeding ~ext_attr me ty =
     let lparen_module, pre_nest =
