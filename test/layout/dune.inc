@@ -179,6 +179,26 @@
   (action (diff %{dep:cinaps.ml.stylo} %{dep:cinaps.ml.out})))
 
 (rule
+  (target closing_delimiters_near_the_limit__modules_and_classes.30.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 30 %{dep:closing_delimiters_near_the_limit__modules_and_classes.30.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:closing_delimiters_near_the_limit__modules_and_classes.30.ml.stylo} %{dep:closing_delimiters_near_the_limit__modules_and_classes.30.ml.out})))
+
+(rule
+  (target closing_delimiters_near_the_limit__other_constructs.30.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 30 %{dep:closing_delimiters_near_the_limit__other_constructs.30.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:closing_delimiters_near_the_limit__other_constructs.30.ml.stylo} %{dep:closing_delimiters_near_the_limit__other_constructs.30.ml.out})))
+
+(rule
   (target comment_and_case.14.ml.out)
   (action
     (with-stdout-to %{target}
@@ -277,6 +297,16 @@
 (rule
   (alias runtest)
   (action (diff %{dep:comments__comment_attached_to_an_or_pattern_alternative.ml.stylo} %{dep:comments__comment_attached_to_an_or_pattern_alternative.ml.out})))
+
+(rule
+  (target comments__comment_before_a_closing_delimiter.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_before_a_closing_delimiter.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_before_a_closing_delimiter.ml.stylo} %{dep:comments__comment_before_a_closing_delimiter.ml.out})))
 
 (rule
   (target comments__comment_before_a_closing_parenthesis.ml.out)
