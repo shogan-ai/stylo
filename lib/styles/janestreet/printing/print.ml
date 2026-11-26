@@ -1139,11 +1139,7 @@ end = struct
     p_with_extras ^^ S.rparen
 
   and pp_unpack ~preceeding ext_attrs path ty =
-    let pre_lp_mod, pre_nest =
-      Preceeding.group_with
-        preceeding
-        (S.lparen ^^ Ext_attribute.decorate S.module_ ext_attrs)
-    in
+    let module_ = Ext_attribute.decorate S.module_ ext_attrs in
     let path =
       match path.txt with
       | None -> S.underscore
@@ -1151,16 +1147,18 @@ end = struct
     in
     (* [(module M : S] stays on one line; the module type's constraints may go
        on the following lines. *)
-    pre_lp_mod
-    ^^ nbsp
-    ^^ pre_nest
-         (nest
-            2
-            (path
-             ^^ optional
-                  (fun c -> nbsp ^^ S.colon ^^ nbsp ^^ Module_type.pp c)
-                  ty)
-          ^^ S.rparen)
+    let preceeding, pre_nest =
+      Preceeding.(preceeding + spaced ~indent:2 (S.lparen ^^ module_))
+    in
+    match ty with
+    | None ->
+      fst (Preceeding.group_with (Some preceeding) path) ^^ pre_nest S.rparen
+    | Some mty ->
+      let preceeding, _ =
+        Preceeding.(
+          Some preceeding + spaced ~indent:0 (path ^^ nbsp ^^ S.colon))
+      in
+      Module_type.pp ~preceeding mty ^^ pre_nest S.rparen
 
   and pp_tuple ?preceeding closed pats =
     let pre_nest = Preceeding.implied_nest preceeding in
