@@ -369,6 +369,16 @@
   (action (diff %{dep:comments__comment_before_a_record_field_in_a_record_that_fits_on_one_line.ml.stylo} %{dep:comments__comment_before_a_record_field_in_a_record_that_fits_on_one_line.ml.out})))
 
 (rule
+  (target comments__comment_before_a_semicolon.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_before_a_semicolon.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_before_a_semicolon.ml.stylo} %{dep:comments__comment_before_a_semicolon.ml.out})))
+
+(rule
   (target comments__comment_before_an_if.ml.out)
   (action
     (with-stdout-to %{target}
@@ -917,6 +927,16 @@
 (rule
   (alias runtest)
   (action (diff %{dep:relative_nest.ml.stylo} %{dep:relative_nest.ml.out})))
+
+(rule
+  (target semicolons_near_the_limit.30.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 30 %{dep:semicolons_near_the_limit.30.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:semicolons_near_the_limit.30.ml.stylo} %{dep:semicolons_near_the_limit.30.ml.out})))
 
 (rule
   (target single_case_optional_pipe.ml.out)
