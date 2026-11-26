@@ -239,11 +239,7 @@ let insert_space_if_required ?(inserting_comment = false) state doc =
   let brk =
     match state.space_handling, inserting_comment with
     | Insert_before_leaf doc, _ -> doc
-    | Insert_before_inserting_comment { after_non_spaced_break = true }, true ->
-      (* There is a [break 0] right before: if it turned into a newline, don't
-         add a second one (which would print as a blank line). *)
-      Doc.softest_break
-    | Insert_before_inserting_comment _, true -> Doc.break 1
+    | Insert_before_inserting_comment _, true -> Doc.softest_break
     | Insert_before_inserting_comment _, false
     | Next_before_leaf_is_blank_line, _
     | Nothing_special, _ -> Doc.empty
