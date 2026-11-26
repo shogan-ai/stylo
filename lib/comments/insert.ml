@@ -247,21 +247,12 @@ let insert_space_if_required ?(inserting_comment = false) state doc =
   Doc.(brk ^^ doc)
 ;;
 
-let prepend_comments_to_doc
-  ?(before_closing = false)
-  state
-  comments
-  ~blank_line_after
-  doc
-  =
+let prepend_comments_to_doc state comments ~blank_line_after doc =
   let doc =
     if first_is_space doc
     then Doc.(comments ^^ doc)
     else if blank_line_after
     then Doc.(comments ^^ blank_line ^^ doc)
-    else if before_closing
-    then (* As in [attach_before_comments]: [(f x (* cmt *))]. *)
-      Doc.(comments ^^ doc)
     else
       let space =
         match state.space_handling with
@@ -314,20 +305,11 @@ let rec walk_both ~render_comment state seq doc =
   | first :: rest ->
     match first.T.desc, doc with
     (* Synchronized, advance *)
-    | T.Token (tok, _), Doc.Token { value = p; _ } ->
+    | T.Token _, Doc.Token { value = p; _ } ->
       ignore p;
       (* dprintf "assume %a synced at %d:%d with << %a >>@." Tokens.pp_elt first
          first.pos.pos_lnum (first.pos.pos_cnum - first.pos.pos_bol)
          Document.pp_pseudo p; *)
-      let state =
-        match tok, state.space_handling with
-        | (RPAREN | SEMI | COMMA), Insert_before_leaf ws when ws != blank_line
-          ->
-          (* A closing delimiter or a separator directly after a comment hugs
-             it, as in [(f x (* cmt *))] or [f x (* cmt *);]. *)
-          no_space state
-        | _ -> state
-      in
       let doc = insert_space_if_required state doc in
       attach_before_comments ~render_comment (saw_leaf state) rest doc
 
@@ -488,15 +470,9 @@ and insert_comments_before_subtree ~render_comment tokens state doc =
   let (to_prepend, last_blank_after), rest =
     consume_leading_comments ~render_comment tokens
   in
-  let before_closing =
-    match rest with
-    | { T.desc = Token (RPAREN, _); _ } :: _ -> true
-    | _ -> false
-  in
   let rest, doc, state' = walk_both ~render_comment (no_space state) rest doc in
   let doc =
     prepend_comments_to_doc
-      ~before_closing
       state
       to_prepend
       ~blank_line_after:last_blank_after

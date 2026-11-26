@@ -6,13 +6,13 @@ let _ = {< x = 1 (* c *) >}
 let _ = M.(x (* c *))
 let _ = M.[ x (* c *) ]
 let _ = M.{ x = 1 (* c *) }
-let _ = [%e x (* c *) ]
-let _ = [%e (* c *) ]
-let _ = x [@attr y (* c *) ]
-let _ = x [@attr (* c *) ]
-let x = 1 [@@attr y (* c *) ]
+let _ = [%e x (* c *)]
+let _ = [%e (* c *)]
+let _ = x [@attr y (* c *)]
+let _ = x [@attr (* c *)]
+let x = 1 [@@attr y (* c *)]
 
-[@@@attr y (* c *) ]
+[@@@attr y (* c *)]
 
 type t = [ `A (* c *) ]
 
@@ -27,23 +27,24 @@ type t = < m: int (* c *) >
 let _ = (a, b (* c *))
 
 let _ =
-  f x (* c *);
+  f x (* c *)
+  ;
   g y
 ;;
 
 type t = F(X (* c *)).t
 
-let _ = ( (* c *))
+let _ = ( (* c *) )
 let _ = [ (* c *) ]
-let f ( (* c *)) = ()
+let f ( (* c *) ) = ()
 
 type t = (int (* c *))
 type t = #(int * string (* c *))
 type t = (module S (* c *))
 type t = int as ('a : value (* c *))
 
-let _ = #( (* c *))
-let #( (* c *)) = x
+let _ = #( (* c *) )
+let #( (* c *) ) = x
 let #(a, b (* c *)) = x
 let _ = #(a, b (* c *))
 let (x (* c *)) = y
@@ -69,12 +70,12 @@ class type c = object('a (* c *)) end
 
 class c = (d : ct (* c *))
 class c = (d (* c *))
-class ['a (* c *) ] c = object end
+class ['a (* c *)] c = object end
 
 module type S = (S (* c *))
 
 module F (X : S (* c *)) = X
-module M = F( (* c *))
+module M = F( (* c *) )
 module M = F (struct  end (* c *))
 module M = (N : S (* c *))
 module M = (val x : S (* c *))
@@ -91,7 +92,7 @@ let _ = ( + (* c *) )
 val f : ('a : value (* c *)). 'a -> 'a
 val f : (repr_ 'a (* c *)). 'a -> 'a
 
-class type c = ['a (* c *) ] d
+class type c = ['a (* c *)] d
 
 let _ = x.(i (* c *))
 let _ = x.%{i (* c *)}

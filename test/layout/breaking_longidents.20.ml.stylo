@@ -24,5 +24,6 @@ type t =
 
 type t =
   Foooooo
-    (Baaaaaaaaaaaaar).
+    (Baaaaaaaaaaaaar
+    ).
     baaaaaaz
