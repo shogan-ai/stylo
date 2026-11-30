@@ -34,10 +34,8 @@ let { foo (* comment for bar *); bar } = x
 let l = [ 1 (* comment for 2 *); 2 ]
 
 let _ =
-  f x
-  (* comment for g *)
-  ;
+  f x (* comment for g *);
   g y
 ;;
 
-type t = < foo: int (* comment for bar *) ; bar: int >
+type t = < foo: int (* comment for bar *); bar: int >

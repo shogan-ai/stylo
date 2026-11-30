@@ -929,7 +929,7 @@ end = struct
     prefix
       (group (object_field_desc pof_desc))
       (Attribute.pp_list pof_attributes ^?^ optional Doc.pp pof_doc)
-    ^^ if semi then S.semi else empty
+    ^^ if semi then hugging S.semi else empty
 
   and object_field_desc = function
     | Oinherit ct -> pp ct
@@ -1383,10 +1383,10 @@ end = struct
     | Pexp_sequence (e1, e2) ->
       (* FIXME: ext_attr not at the beginning, the token synchronisation is
          going to have issues. *)
-      pp ?preceeding e1 ^^ !!S.semi ^^ hardline ^^ pp e2
+      pp ?preceeding e1 ^^ hugging (!!S.semi) ^^ hardline ^^ pp e2
     | Pexp_seq_empty e ->
       pp ?preceeding e
-      ^^ S.semi
+      ^^ hugging S.semi
       (* the following is needed if we're at the end of a record (or override)
          field for instance.
 
@@ -1628,8 +1628,8 @@ end = struct
     let indices =
       let semi_as_term = List.compare_length_with indices nb_semis = 0 in
       if semi_as_term
-      then separate_map (break 1) (fun i -> pp i ^^ S.semi) indices
-      else separate_map (S.semi ^^ break 1) pp indices
+      then separate_map (break 1) (fun i -> pp i ^^ hugging S.semi) indices
+      else separate_map (hugging S.semi ^^ break 1) pp indices
     in
     let dotop =
       match op with
@@ -1822,8 +1822,9 @@ end = struct
     in
     let fields =
       if semi_as_term
-      then separate_map (break 1) (fun elt -> field elt ^^ S.semi) fields
-      else separate_map (S.semi ^^ break 1) field fields
+      then
+        separate_map (break 1) (fun elt -> field elt ^^ hugging S.semi) fields
+      else separate_map (hugging S.semi ^^ break 1) field fields
     in
     let lbrace_lt, pre_nest = Preceeding.group_with preceeding S.lbrace_lt in
     group (lbrace_lt ^?^ pre_nest (nest 2 fields ^?^ S.gt_rbrace))

@@ -27,8 +27,7 @@ type t = < m: int (* c *) >
 let _ = (a, b (* c *))
 
 let _ =
-  f x (* c *)
-  ;
+  f x (* c *);
   g y
 ;;
 

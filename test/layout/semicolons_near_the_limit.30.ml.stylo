@@ -10,16 +10,14 @@ let _ =
 ;;
 
 let _ =
-  f aaaaaaaaaaaaaaaaaa (* c *)
-  ;
+  f aaaaaaaaaaaaaaaaaa
+  (* c *);
   g y
 ;;
 
 let _ =
-  f
-    aaaaaaaaaaaaaaaaaaa
-    (* c *)
-  ;
+  f aaaaaaaaaaaaaaaaaaa
+  (* c *);
   g y
 ;;
 
@@ -35,23 +33,21 @@ let _ =
 ;;
 
 let _ =
-  (f aaaaaaaaaaaaaaaaa (* c *)
-  ;
+  (f aaaaaaaaaaaaaaaaa
+  (* c *);
   g y)
 ;;
 
 let _ =
-  (f
-     aaaaaaaaaaaaaaaaaa
-     (* c *)
-  ;
+  (f aaaaaaaaaaaaaaaaaa
+  (* c *);
   g y)
 ;;
 
 let _ =
   x.(
-    aaaaaaaaaaaaaaaaaa (* c *)
-    ;
+    aaaaaaaaaaaaaaaaaa
+    (* c *);
     b
   )
 ;;
@@ -59,8 +55,7 @@ let _ =
 let _ =
   x.(
     aaaaaaaaaaaaaaaaaaa
-    (* c *)
-    ;
+    (* c *);
     b
   )
 ;;
@@ -80,20 +75,15 @@ let _ =
   )
 ;;
 
-let _ = (f aaaaaaa (* c *) ; )
+let _ = (f aaaaaaa (* c *); )
+let _ = (f aaaaaaaa (* c *); )
 
 let _ =
-  (f aaaaaaaa (* c *) ; )
+  (f aaaaaaaaaaaaa (* c *); )
 ;;
 
 let _ =
-  (f aaaaaaaaaaaaa (* c *) ; )
-;;
-
-let _ =
-  (f aaaaaaaaaaaaaa (* c *)
-  ;
-  )
+  (f aaaaaaaaaaaaaa (* c *); )
 ;;
 
 type t = < m: aaaaaa; n: int >
@@ -111,27 +101,22 @@ type t =
   >
 
 type t =
-  < m: aaaa (* c *) ; n: int >
+  < m: aaaa (* c *); n: int >
+
+type t =
+  < m: aaaaa (* c *); n: int >
 
 type t =
   <
-    m: aaaaa (* c *)
-    ;
-    n: int
-  >
-
-type t =
-  <
-    m: aaaaaaaaaaaaaaa (* c *)
-    ;
+    m: aaaaaaaaaaaaaaa
+    (* c *);
     n: int
   >
 
 type t =
   <
     m: aaaaaaaaaaaaaaaa
-    (* c *)
-    ;
+    (* c *);
     n: int
   >
 
@@ -150,28 +135,23 @@ type t =
   >
 
 type t =
-  < m: int; n: aaa (* c *) ; >
+  < m: int; n: aaa (* c *); >
+
+type t =
+  < m: int; n: aaaa (* c *); >
 
 type t =
   <
     m: int;
-    n: aaaa (* c *)
-    ;
-  >
-
-type t =
-  <
-    m: int;
-    n: aaaaaaaaaaaaaaa (* c *)
-    ;
+    n: aaaaaaaaaaaaaaa
+    (* c *);
   >
 
 type t =
   <
     m: int;
     n: aaaaaaaaaaaaaaaa
-    (* c *)
-    ;
+    (* c *);
   >
 
 let _ = {< x = aaaaa; y = 2 >}
@@ -196,27 +176,19 @@ let _ =
 ;;
 
 let _ =
-  {< x = aa (* c *) ; y = 2 >}
+  {< x = aa (* c *); y = 2 >}
+;;
+
+let _ =
+  {< x = aaa (* c *); y = 2 >}
 ;;
 
 let _ =
   {<
     x
     =
-    aaa (* c *)
-    ;
-    y
-    =
-    2
-  >}
-;;
-
-let _ =
-  {<
-    x
-    =
-    aaaaaaaaaaaaaaaaaa (* c *)
-    ;
+    aaaaaaaaaaaaaaaaaa
+    (* c *);
     y
     =
     2
@@ -228,8 +200,7 @@ let _ =
     x
     =
     aaaaaaaaaaaaaaaaaaa
-    (* c *)
-    ;
+    (* c *);
     y
     =
     2
@@ -258,7 +229,11 @@ let _ =
 ;;
 
 let _ =
-  {< x = 1; y = a (* c *) ; >}
+  {< x = 1; y = a (* c *); >}
+;;
+
+let _ =
+  {< x = 1; y = aa (* c *); >}
 ;;
 
 let _ =
@@ -268,20 +243,8 @@ let _ =
     1;
     y
     =
-    aa (* c *)
-    ;
-  >}
-;;
-
-let _ =
-  {<
-    x
-    =
-    1;
-    y
-    =
-    aaaaaaaaaaaaaaaaaa (* c *)
-    ;
+    aaaaaaaaaaaaaaaaaa
+    (* c *);
   >}
 ;;
 
@@ -293,8 +256,7 @@ let _ =
     y
     =
     aaaaaaaaaaaaaaaaaaa
-    (* c *)
-    ;
+    (* c *);
   >}
 ;;
 
@@ -315,22 +277,15 @@ let _ =
   }
 ;;
 
-let _ = x.%{aaaaa (* c *) ; b}
+let _ = x.%{aaaaa (* c *); b}
+let _ = x.%{aaaaaa (* c *); b}
 
 let _ =
-  x.%{aaaaaa (* c *) ; b}
+  x.%{aaaaaaaaaaa (* c *); b}
 ;;
 
 let _ =
-  x.%{aaaaaaaaaaa (* c *) ; b}
-;;
-
-let _ =
-  x.%{
-    aaaaaaaaaaaa (* c *)
-    ;
-    b
-  }
+  x.%{aaaaaaaaaaaa (* c *); b}
 ;;
 
 let _ = x.%{a; baaaaaaaaaaaa;}
@@ -350,20 +305,13 @@ let _ =
   }
 ;;
 
-let _ = x.%{a; baaa (* c *) ;}
+let _ = x.%{a; baaa (* c *);}
+let _ = x.%{a; baaaa (* c *);}
 
 let _ =
-  x.%{a; baaaa (* c *) ;}
+  x.%{a; baaaaaaaaa (* c *);}
 ;;
 
 let _ =
-  x.%{a; baaaaaaaaa (* c *) ;}
-;;
-
-let _ =
-  x.%{
-    a;
-    baaaaaaaaaa (* c *)
-    ;
-  }
+  x.%{a; baaaaaaaaaa (* c *);}
 ;;
