@@ -319,6 +319,16 @@
   (action (diff %{dep:comments__comment_before_a_closing_parenthesis.ml.stylo} %{dep:comments__comment_before_a_closing_parenthesis.ml.out})))
 
 (rule
+  (target comments__comment_before_a_leading_semicolon.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_before_a_leading_semicolon.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_before_a_leading_semicolon.ml.stylo} %{dep:comments__comment_before_a_leading_semicolon.ml.out})))
+
+(rule
   (target comments__comment_before_a_let_in_parentheses.ml.out)
   (action
     (with-stdout-to %{target}
