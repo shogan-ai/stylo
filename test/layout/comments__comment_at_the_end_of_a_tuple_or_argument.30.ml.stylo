@@ -2,22 +2,19 @@ let _ = (a, b (* c *))
 
 let _ =
   ( a
-  ,
-    bbbbbbbbbbbbbbbbbbbbbbbbb
+  , bbbbbbbbbbbbbbbbbbbbbbbbb
     (* c *) )
 ;;
 
 let _ =
   #( a
-   ,
-    bbbbbbbbbbbbbbbbbbbbbbb
-    (* c *) )
+   , bbbbbbbbbbbbbbbbbbbbbbb
+     (* c *) )
 ;;
 
 let
   ( a
-  ,
-    bbbbbbbbbbbbbbbbbbbbbbbbb
+  , bbbbbbbbbbbbbbbbbbbbbbbbb
     (* c *) )
   =
   x

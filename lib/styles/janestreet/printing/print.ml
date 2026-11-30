@@ -5,19 +5,30 @@ open Ocaml_syntax
 open Parsetree
 module S = Syntax
 
-(** [hugging delim] is to be used for closing delimiters (and separators) which
-    stick to what precedes them: [(f x)], but also [(f x (* cmt *))].
+(** [hugging ?indent delim] is to be used for closing delimiters (and
+    separators) which stick to what precedes them: [(f x)], but also
+    [(f x (* cmt *))].
 
-    The [break 0] is there for the comments insertion: it doesn't add a space
-    between a comment and a delimiter where the document already has some
-    whitespace. As a side effect the delimiter goes on its own line when what
-    precedes it doesn't fit on the line. *)
-let hugging delim = group (break 0 ^^ delim)
+    Comments right before [delim] are flushed just before it, whether the lexer
+    attached them to what precedes or to [delim] itself: both print the same,
+    which keeps the output stable.
+
+    If they don't fit on the line, they go on the next one, indented by [indent]
+    (relative to [delim]'s own indentation), which should be the indentation of
+    what precedes [delim]. *)
+let hugging ?(indent = 0) delim =
+  let _, hint =
+    flush_comments
+      ~pull_preceeding_comments:true
+      ~ws_before:(break 1)
+      ~ws_after:empty
+  in
+  group (nest indent hint ^^ delim)
 ;;
 
 let parens d =
   (* fixme: nest 1?? *)
-  group (S.lparen ^^ nest 1 d ^^ hugging S.rparen)
+  group (S.lparen ^^ nest 1 d ^^ hugging ~indent:1 S.rparen)
 ;;
 
 let is_semi = Tokens.is_token ~which:SEMI
@@ -205,7 +216,7 @@ end = struct
       (lbat
        ^^ pp_attr_name name
        ^^ nest 2 (Payload.pp payload)
-       ^^ hugging S.rbracket)
+       ^^ hugging ~indent:2 S.rbracket)
   ;;
 
   let pp_floating { attr_name; attr_payload; attr_loc = _; attr_tokens = _ } =
@@ -385,7 +396,9 @@ end = struct
       | Brackets { spaces_required } ->
         let sp = if spaces_required then break 1 else empty in
         let closing =
-          if spaces_required then break 1 ^^ S.rbracket else hugging S.rbracket
+          if spaces_required
+          then break 1 ^^ S.rbracket
+          else hugging ~indent:1 S.rbracket
         in
         S.lbracket ^^ sp, closing, false
       | Parens { omit_when_single_param } ->
@@ -807,7 +820,8 @@ end = struct
 
   and pp_parens ?preceeding ct =
     let lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
-    pp ~in_parens:true ~preceeding:lparen ct ^^ pre_nest (hugging S.rparen)
+    pp ~in_parens:true ~preceeding:lparen ct
+    ^^ pre_nest (hugging ~indent:1 S.rparen)
 
   and pp_variant
     ?(compact = true)
@@ -896,7 +910,7 @@ end = struct
     let preceeding, pre_nest =
       Preceeding.(preceeding + spaced ~indent:2 (S.lparen ^^ module_))
     in
-    Module_type.pp ~preceeding mty ^^ pre_nest (hugging S.rparen)
+    Module_type.pp ~preceeding mty ^^ pre_nest (hugging ~indent:2 S.rparen)
 
   and pp_object ?preceeding fields closed =
     let lt, pre_nest = Preceeding.group_with preceeding S.lt in
@@ -987,7 +1001,7 @@ end = struct
       let pre_hash_lparen, _ =
         Preceeding.(preceeding + tight ~indent:1 S.hash_lparen)
       in
-      pp_tuple ~preceeding:pre_hash_lparen cf elts ^^ hugging S.rparen
+      pp_tuple ~preceeding:pre_hash_lparen cf elts ^^ hugging ~indent:1 S.rparen
     | Ppat_construct (lid, arg) -> pp_construct ~preceeding lid arg
     | Ppat_variant (lbl, arg) -> pp_variant ~preceeding lbl arg
     | Ppat_record (fields, cf) ->
@@ -1056,8 +1070,8 @@ end = struct
         if optional
         then
           let cond = Condition.flat flatness in
-          opt_token cond "(", group (opt_token cond ~ws_before:(break 0) ")")
-        else S.lparen, hugging S.rparen
+          opt_token cond "(", hugging ~indent:1 (opt_token cond ")")
+        else S.lparen, hugging ~indent:1 S.rparen
       in
       let before, pre_nest =
         (* we explicitely pass the indent as it is guessed incorrectly for
@@ -1101,7 +1115,8 @@ end = struct
       | Asttypes.Closed -> pats
       | Open -> join pats (S.comma ^/^ S.dotdot)
     in
-    Attribute.attach ~extra_nest:pre_nest ~attrs pats ^^ pre_nest (group rparen)
+    Attribute.attach ~extra_nest:pre_nest ~attrs pats
+    ^^ pre_nest (hugging ~indent:2 (group rparen))
 
   and pp_open ~preceeding lid p =
     let space =
@@ -1156,7 +1171,7 @@ end = struct
         in
         with_atat_modes ~extra_nest:pre_nest ~modes p
     in
-    p_with_extras ^^ pre_nest (hugging S.rparen)
+    p_with_extras ^^ pre_nest (hugging ~indent:1 S.rparen)
 
   and pp_unpack ~preceeding ext_attrs path ty =
     let module_ = Ext_attribute.decorate S.module_ ext_attrs in
@@ -1173,13 +1188,13 @@ end = struct
     match ty with
     | None ->
       fst (Preceeding.group_with (Some preceeding) path)
-      ^^ pre_nest (hugging S.rparen)
+      ^^ pre_nest (hugging ~indent:2 S.rparen)
     | Some mty ->
       let preceeding, _ =
         Preceeding.(
           Some preceeding + spaced ~indent:0 (path ^^ nbsp ^^ S.colon))
       in
-      Module_type.pp ~preceeding mty ^^ pre_nest (hugging S.rparen)
+      Module_type.pp ~preceeding mty ^^ pre_nest (hugging ~indent:2 S.rparen)
 
   and pp_tuple ?preceeding closed pats =
     let pre_nest = Preceeding.implied_nest preceeding in
@@ -1740,7 +1755,7 @@ end = struct
       ^^ S.lparen
       ^^ break 0
       ^^ pre_nest (nest 2 @@ pp e)
-      ^^ hugging S.rparen
+      ^^ hugging ~indent:2 S.rparen
     | _ -> lid ^^ S.dot ^^ pre_nest (nest 2 (break 0 ^^ pp e))
 
   and pp_pack ~preceeding ~ext_attr me ty =
@@ -1760,7 +1775,8 @@ end = struct
     group
       (match pack_parts with
        | Single_part { equal_or_colon = _; body = me_and_ty } ->
-         lparen_module ^/^ pre_nest (nest 2 me_and_ty ^^ hugging S.rparen)
+         lparen_module
+         ^/^ pre_nest (nest 2 me_and_ty ^^ hugging ~indent:2 S.rparen)
        | Three_parts { equal_or_colon = _; start; main; stop } ->
          let flatness = flatness_tracker () in
          let single_line_start = Condition.flat flatness in
@@ -1780,7 +1796,7 @@ end = struct
     in
     group
       (pp ~preceeding:pre_lparen e
-       ^/^ pre_nest (nest 1 colon_constr ^^ hugging S.rparen))
+       ^/^ pre_nest (nest 1 colon_constr ^^ hugging ~indent:1 S.rparen))
 
   and pp_coerce ~preceeding e ct1 ct2 =
     let pre_lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
@@ -1793,7 +1809,8 @@ end = struct
     in
     group
       (lparen_e
-       ^/^ pre_nest (nest 1 (colon_ct1 ^?^ coerce_ct2) ^^ hugging S.rparen))
+       ^/^ pre_nest
+             (nest 1 (colon_ct1 ^?^ coerce_ct2) ^^ hugging ~indent:1 S.rparen))
 
   and pp_override ~preceeding nb_semis fields =
     let semi_as_term = List.compare_length_with fields nb_semis = 0 in
@@ -1882,7 +1899,9 @@ end = struct
         elts
         ?comma_aligner
     in
-    Attribute.attach ~extra_nest:pre_nest ~attrs elts ^^ pre_nest (group rparen)
+    Attribute.attach ~extra_nest:pre_nest ~attrs elts
+    ^^ pre_nest
+         (hugging ~indent:(if kind = `Unboxed then 3 else 2) (group rparen))
 
   and pp_parens ~preceeding ~optional exp =
     let flatness = flatness_tracker () in
@@ -1893,14 +1912,6 @@ end = struct
       let kind = if optional then `Optional else `Regular in
       pp_parens_tuple ~preceeding ~kind flatness ~attrs:exp.pexp_attributes elts
     | _ ->
-      let before, after =
-        (* No break? *)
-        if optional
-        then
-          let cond = Condition.flat flatness in
-          opt_token cond "(", group (opt_token cond ~ws_before:(break 0) ")")
-        else S.lparen, hugging S.rparen
-      in
       let indent =
         (* Special case which reproduces inconsistencies in oxcamlformat's
            output. *)
@@ -1908,6 +1919,14 @@ end = struct
         | Pexp_function ([], _, _) -> 2
         | Pexp_function _ -> 0
         | _ -> 1
+      in
+      let before, after =
+        (* No break? *)
+        if optional
+        then
+          let cond = Condition.flat flatness in
+          opt_token cond "(", hugging ~indent (opt_token cond ")")
+        else S.lparen, hugging ~indent S.rparen
       in
       let before, pre_nest = Preceeding.(preceeding + tight before ~indent) in
       pp ~preceeding:before exp ^^ pre_nest after
@@ -2392,7 +2411,7 @@ end = struct
     let parenthesize fst_tok =
       let lparen, rparen, indent =
         if had_parens arg
-        then S.lparen, break 0 ^^ S.rparen, 3
+        then S.lparen, hugging ~indent:3 (group (break 0 ^^ S.rparen)), 3
         else empty, empty, 2
       in
       let pre, pre_nest =
@@ -2417,7 +2436,7 @@ end = struct
         (pp_preceeded_arg arg)
         typ_constraint
         modes
-      ^^ pre_nest (hugging S.rparen)
+      ^^ pre_nest (hugging ~indent:1 S.rparen)
     | Parg_labelled
         { optional
         ; legacy_modes
@@ -2764,8 +2783,8 @@ end = struct
         then string "!-"
         else S.bang ^^ S.minus
       | Bivariant, NoInjectivity -> string "+-"
-      | Bivariant, Injective ->
-        string "!+-" (* always lexed as a single token *))
+      | Bivariant, Injective -> string "!+-"
+      (* always lexed as a single token *))
   ;;
 
   let pp
@@ -3416,7 +3435,7 @@ end = struct
       pp ?preceeding mty ^/^ pre_nest (S.with_ ^/^ longident lid.txt)
     | Pmty_parens mty ->
       let lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
-      group (pp ~preceeding:lparen mty ^^ pre_nest (hugging S.rparen))
+      group (pp ~preceeding:lparen mty ^^ pre_nest (hugging ~indent:1 S.rparen))
 
   and pp
     ?preceeding
@@ -3481,7 +3500,8 @@ end = struct
   let pp ?preceeding fp =
     let lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
     group
-      (pp_inside_parens ~preceeding:lparen fp ^^ pre_nest (hugging S.rparen))
+      (pp_inside_parens ~preceeding:lparen fp
+       ^^ pre_nest (hugging ~indent:1 S.rparen))
   ;;
 
   let pp_type ?preceeding = function
@@ -4048,8 +4068,7 @@ end = struct
          ^/^ nest
                2
                (group
-                  (S.type_ ^/^ separate_map (break 1) Newtype.pp vars ^^ S.dot))
-        )
+                  (S.type_ ^/^ separate_map (break 1) Newtype.pp vars ^^ S.dot)))
       ^/^ nest 2 (Core_type.pp typ)
     | Pvc_coercion { ground; coercion } ->
       (match ground with
@@ -4223,8 +4242,7 @@ end = struct
            ; pre_nest start (* same as case above *)
            ]
          ^?^ pre_nest_2 main
-         ^?^ flow (break 1) [ pre_nest stop; pre_nest_2 equal; pre_nest_2 body ]
-        )
+         ^?^ flow (break 1) [ pre_nest stop; pre_nest_2 equal; pre_nest_2 body ])
     | ( Some Single_part { equal_or_colon = colon; body = typ }
       , Some Three_parts { equal_or_colon = equal; start; main; stop } ) ->
       group
@@ -4569,8 +4587,7 @@ end = struct
     | Pjk_with (jk, ct, modalities) ->
       pp jk
       ^/^ group
-            (S.with_ ^/^ nest 2 (Core_type.pp ct |> with_modalities ~modalities)
-            )
+            (S.with_ ^/^ nest 2 (Core_type.pp ct |> with_modalities ~modalities))
     | Pjk_kind_of ct -> S.kind_of__ ^/^ Core_type.pp ct
     | Pjk_product jks -> separate_map (break 1 ^^ S.ampersand ^^ break 1) pp jks
     | Pjk_parens jkd -> parens (pp_desc jkd)

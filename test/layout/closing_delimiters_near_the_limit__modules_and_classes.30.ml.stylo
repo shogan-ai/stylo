@@ -18,8 +18,8 @@ module M :
 module M :
   module type of
     Foooooo
-      (Baaaaaaaaaaaaaaaaaaaaaa
-      ) = N
+      (Baaaaaaaaaaaaaaaaaaaaaa)
+  = N
 
 module M :
   module type of
@@ -41,8 +41,8 @@ module M :
 module M :
   module type of
     Foooooo
-      (Baaaaaaaaaaaaaa (* c *)
-      ) = N
+      (Baaaaaaaaaaaaaa
+       (* c *)) = N
 
 module M = Foooooo (Baaaaaaaa)
 
@@ -56,8 +56,7 @@ module M =
 
 module M =
   Foooooo
-    (Baaaaaaaaaaaaaaaaaaaaaaaa
-    )
+    (Baaaaaaaaaaaaaaaaaaaaaaaa)
 
 module M = Foooooo (B (* c *))
 
@@ -71,8 +70,8 @@ module M =
 
 module M =
   Foooooo
-    (Baaaaaaaaaaaaaaaa (* c *)
-    )
+    (Baaaaaaaaaaaaaaaa
+     (* c *))
 
 type t = Foooooo(Baaaaaaaaa).t
 
@@ -105,8 +104,7 @@ module type S =
   (Saaaaaaaaaaaaaaaaaaaaaaaaa)
 
 module type S =
-  (Saaaaaaaaaaaaaaaaaaaaaaaaaa
-  )
+  (Saaaaaaaaaaaaaaaaaaaaaaaaaa)
 
 module type S = (Saaa (* c *))
 
@@ -117,8 +115,8 @@ module type S =
   (Saaaaaaaaaaaaaaaaa (* c *))
 
 module type S =
-  (Saaaaaaaaaaaaaaaaaa (* c *)
-  )
+  (Saaaaaaaaaaaaaaaaaa
+   (* c *))
 
 module F (X : Saaaaaaaaaa) = X
 
@@ -227,8 +225,7 @@ module M =
   (Naaaaaaaaaaaaaaaaaaaaaaaaa)
 
 module M =
-  (Naaaaaaaaaaaaaaaaaaaaaaaaaa
-  )
+  (Naaaaaaaaaaaaaaaaaaaaaaaaaa)
 
 module M = (Naaaaaaaa (* c *))
 
@@ -239,8 +236,8 @@ module M =
   (Naaaaaaaaaaaaaaaaa (* c *))
 
 module M =
-  (Naaaaaaaaaaaaaaaaaa (* c *)
-  )
+  (Naaaaaaaaaaaaaaaaaa
+   (* c *))
 
 module (Maaaaa @ portable) = N
 
@@ -262,8 +259,8 @@ module
   N
 
 module
-  (Maaaaaaa @ portable (* c *)
-  ) = N
+  (Maaaaaaa @ portable
+   (* c *)) = N
 
 module
   (Maaaaaaaa @ portable
@@ -278,8 +275,7 @@ type t =
   (module Saaaaaaaaaaaaaaaaaa)
 
 type t =
-  (module Saaaaaaaaaaaaaaaaaaa
-  )
+  (module Saaaaaaaaaaaaaaaaaaa)
 
 type t = (module Saaa (* c *))
 
@@ -290,8 +286,8 @@ type t =
   (module Saaaaaaaaaa (* c *))
 
 type t =
-  (module Saaaaaaaaaaa (* c *)
-  )
+  (module Saaaaaaaaaaa
+    (* c *))
 
 let (module Maaaaaaaaaaaa) = x
 
@@ -450,8 +446,7 @@ class c =
   (daaaaaaaaaaaaaaaaaaaaaaaaa)
 
 class c =
-  (daaaaaaaaaaaaaaaaaaaaaaaaaa
-  )
+  (daaaaaaaaaaaaaaaaaaaaaaaaaa)
 
 class c = (daaaaaaaaa (* c *))
 
@@ -462,8 +457,8 @@ class c =
   (daaaaaaaaaaaaaaaaa (* c *))
 
 class c =
-  (daaaaaaaaaaaaaaaaaa (* c *)
-  )
+  (daaaaaaaaaaaaaaaaaa
+   (* c *))
 
 class type c = object('aa) end
 
@@ -476,8 +471,7 @@ class type c =
   end
 
 class type c =
-  object('aaaaaaaaaaaaaaaaaaaa
-  )
+  object('aaaaaaaaaaaaaaaaaaaa)
   end
 
 class type c =
@@ -485,8 +479,8 @@ class type c =
   end
 
 class type c =
-  object('aaaaaaaaaaaa (* c *)
-  )
+  object('aaaaaaaaaaaa
+   (* c *))
   end
 
 class type c =
@@ -532,8 +526,7 @@ class type c =
     d
 
 class type c =
-  ['aaaaaaaaaaaaaaaaaaaaaaaaaa
-  ]
+  ['aaaaaaaaaaaaaaaaaaaaaaaaaa]
     d
 
 class type c = ['aa (* c *)] d
@@ -547,6 +540,6 @@ class type c =
     d
 
 class type c =
-  ['aaaaaaaaaaaaaaaaaa (* c *)
-  ]
+  ['aaaaaaaaaaaaaaaaaa
+   (* c *)]
     d

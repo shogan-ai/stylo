@@ -9,8 +9,7 @@ let _ =
 ;;
 
 let _ =
-  (f aaaaaaaaaaaaaaaaaaaaaaaaa
-  )
+  (f aaaaaaaaaaaaaaaaaaaaaaaaa)
 ;;
 
 let _ = (f aaaaaaaaaa (* c *))
@@ -24,8 +23,8 @@ let _ =
 ;;
 
 let _ =
-  (f aaaaaaaaaaaaaaaaa (* c *)
-  )
+  (f aaaaaaaaaaaaaaaaa
+   (* c *))
 ;;
 
 let _ = M.(aaaaaaaaaaaaaaaaaa)
@@ -157,8 +156,7 @@ let x = 1
   aaaaaaaaaaaaaaaaaaaaaaaaaaa]
 
 [@@@attr
-  aaaaaaaaaaaaaaaaaaaaaaaaaaaa
-]
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaa]
 
 [@@@attr aaaaaaaaaaaa (* c *)]
 
@@ -169,8 +167,8 @@ let x = 1
   aaaaaaaaaaaaaaaaaaa (* c *)]
 
 [@@@attr
-  aaaaaaaaaaaaaaaaaaaa (* c *)
-]
+  aaaaaaaaaaaaaaaaaaaa
+  (* c *)]
 
 type t = (aaaaaaaaaaaaaaaaaaa)
 
@@ -181,8 +179,7 @@ type t =
   (aaaaaaaaaaaaaaaaaaaaaaaaaa)
 
 type t =
-  (aaaaaaaaaaaaaaaaaaaaaaaaaaa
-  )
+  (aaaaaaaaaaaaaaaaaaaaaaaaaaa)
 
 type t = (aaaaaaaaaaa (* c *))
 
@@ -193,8 +190,8 @@ type t =
   (aaaaaaaaaaaaaaaaaa (* c *))
 
 type t =
-  (aaaaaaaaaaaaaaaaaaa (* c *)
-  )
+  (aaaaaaaaaaaaaaaaaaa
+   (* c *))
 
 type t = #(int * aaaaaaaaaaaa)
 
@@ -445,11 +442,11 @@ let _ =
 let _ =
   if c
   then (
-    aaaaaaaaaaaaaaaaaa (* c *)
-    )
+    aaaaaaaaaaaaaaaaaa
+    (* c *))
   else (
-    baaaaaaaaaaaaaaaaa (* c *)
-    )
+    baaaaaaaaaaaaaaaaa
+    (* c *))
 ;;
 
 let _ = (e : aaaaaaaaaaaaaaaa)
@@ -523,8 +520,7 @@ let _ =
 ;;
 
 let _ =
-  (eaaaaaaaaaaaaaaaaaaaaaaaaaa
-  )
+  (eaaaaaaaaaaaaaaaaaaaaaaaaaa)
 ;;
 
 let _ = (eaaaaaaaaaaa (* c *))
@@ -538,8 +534,8 @@ let _ =
 ;;
 
 let _ =
-  (eaaaaaaaaaaaaaaaaaa (* c *)
-  )
+  (eaaaaaaaaaaaaaaaaaa
+   (* c *))
 ;;
 
 let _ = f ~f:(fun x -> aaaaaa)
@@ -573,8 +569,8 @@ let _ =
 
 let _ =
   f ~f:(fun x ->
-    aaaaaaaaaaaaaaaaaa (* c *)
-    )
+    aaaaaaaaaaaaaaaaaa
+    (* c *))
 ;;
 
 let f (x : aaaaaaaaaaaaaa) = x
@@ -734,8 +730,8 @@ let f
 
 let f
   (type
-   (aaaaaaaaa : value) (* c *)
-  )
+   (aaaaaaaaa : value)
+   (* c *))
   =
   x
 ;;
@@ -762,8 +758,7 @@ let f
 
 let f
   (type
-   (aaaaaaaaa : value (* c *))
-  )
+   (aaaaaaaaa : value (* c *)))
   =
   x
 ;;
@@ -868,8 +863,7 @@ let _ =
 ;;
 
 let _ =
-  (.idx_imm(aaaaaaaaaaaaaaaaa)
-  )
+  (.idx_imm(aaaaaaaaaaaaaaaaa))
 ;;
 
 let _ = (.idx_imm(aa (* c *)))
@@ -883,8 +877,7 @@ let _ =
 ;;
 
 let _ =
-  (.idx_imm(aaaaaaaaa (* c *))
-  )
+  (.idx_imm(aaaaaaaaa (* c *)))
 ;;
 
 let _ = (.idx_mut(x).#aaaaaaa)
@@ -898,8 +891,7 @@ let _ =
 ;;
 
 let _ =
-  (.idx_mut(x).#aaaaaaaaaaaaaa
-  )
+  (.idx_mut(x).#aaaaaaaaaaaaaa)
 ;;
 
 let _ =
@@ -907,8 +899,8 @@ let _ =
 ;;
 
 let _ =
-  (.idx_mut(x).#aaaaaa (* c *)
-  )
+  (.idx_mut(x).#aaaaaa
+   (* c *))
 ;;
 
 let _ =
