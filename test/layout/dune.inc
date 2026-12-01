@@ -479,6 +479,16 @@
   (action (diff %{dep:else_if_comment.ml.stylo} %{dep:else_if_comment.ml.out})))
 
 (rule
+  (target expressions_patterns_and_types__default_values_of_optional_parameters.40.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 40 %{dep:expressions_patterns_and_types__default_values_of_optional_parameters.40.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__default_values_of_optional_parameters.40.ml.stylo} %{dep:expressions_patterns_and_types__default_values_of_optional_parameters.40.ml.out})))
+
+(rule
   (target expressions_patterns_and_types__empty_immutable_array_pattern.ml.out)
   (action
     (with-stdout-to %{target}
