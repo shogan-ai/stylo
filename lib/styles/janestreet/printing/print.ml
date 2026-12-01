@@ -3899,10 +3899,12 @@ end = struct
     }
     =
     let keywords =
-      let include_ = Ext_attribute.decorate S.include_ pincl_ext_attrs in
-      match pincl_kind with
-      | Functor -> include_ ^^ nbsp ^^ S.functor_
-      | Structure -> include_
+      group
+        (Ext_attribute.decorate S.include_ pincl_ext_attrs
+         ^?^
+         match pincl_kind with
+         | Functor -> S.functor_
+         | Structure -> empty)
     in
     let include_ =
       match pp_mod pincl_mod with
