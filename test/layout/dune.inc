@@ -859,6 +859,16 @@
   (action (diff %{dep:modules_and_functors__module_x_f_struct_and_include_f_struct.ml.stylo} %{dep:modules_and_functors__module_x_f_struct_and_include_f_struct.ml.out})))
 
 (rule
+  (target modules_and_functors__packed_module_constraint_near_the_limit.30.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 30 %{dep:modules_and_functors__packed_module_constraint_near_the_limit.30.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:modules_and_functors__packed_module_constraint_near_the_limit.30.ml.stylo} %{dep:modules_and_functors__packed_module_constraint_near_the_limit.30.ml.out})))
+
+(rule
   (target modules_and_functors__packed_module_with_a_constraint_that_doesnt_fit.ml.out)
   (action
     (with-stdout-to %{target}
