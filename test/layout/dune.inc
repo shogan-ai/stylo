@@ -729,6 +729,16 @@
   (action (diff %{dep:lexer_directives.ml.stylo} %{dep:lexer_directives.ml.out})))
 
 (rule
+  (target modules_and_functors__comments_around_the_colon_of_a_functor_parameter.40.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 40 %{dep:modules_and_functors__comments_around_the_colon_of_a_functor_parameter.40.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:modules_and_functors__comments_around_the_colon_of_a_functor_parameter.40.ml.stylo} %{dep:modules_and_functors__comments_around_the_colon_of_a_functor_parameter.40.ml.out})))
+
+(rule
   (target modules_and_functors__first_class_module_expression.ml.out)
   (action
     (with-stdout-to %{target}
