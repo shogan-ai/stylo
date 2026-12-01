@@ -3448,7 +3448,11 @@ end
 
 and Module_type : sig
   val pp : ?preceeding:Preceeding.t -> module_type -> t
-  val as_rhs : module_type -> Layout_module_binding.rhs
+
+  val as_rhs
+    :  ?punct:[ `Separate of t | `Attached of Preceeding.t ]
+    -> module_type
+    -> Layout_module_binding.rhs
 end = struct
   let rec pp_desc ?preceeding = function
     | Pmty_ident lid ->
@@ -3531,24 +3535,39 @@ end = struct
   ;;
 
   let as_rhs
+    ?punct
     ({ pmty_desc; pmty_attributes; pmty_loc = _; pmty_tokens = _ } as mty)
     : Layout_module_binding.rhs
     =
-    let equal_or_colon = empty in (* context need to decided, caller will fix *)
+    let equal_or_colon, preceeding =
+      match punct with
+      | None -> empty, None
+      | Some (`Separate p) -> p, None
+      | Some (`Attached pre) -> empty, Some pre
+    in
     match pmty_desc with
     | Pmty_signature (attrs, sg) ->
       let start, main, stop = Signature.pp_parts ~attrs sg in
+      let start, pre_nest = Preceeding.group_with preceeding start in
       let stop = Attribute.attach stop ~attrs:pmty_attributes in
-      Three_parts { equal_or_colon; start; main; stop }
+      Three_parts { equal_or_colon; start; main = pre_nest main; stop }
     | Pmty_typeof (attrs, me) ->
       let kws = S.module_ ^/^ S.type_ ^/^ S.of_ in
-      let prefix = Attribute.attach ~attrs (group kws) in
+      let prefix, pre_nest =
+        Preceeding.group_with preceeding (Attribute.attach ~attrs (group kws))
+      in
       (match Module_expr.as_rhs me with
        | Single_part t ->
-         Single_part { equal_or_colon; body = prefix ^/^ nest 2 t.body }
+         Single_part
+           { equal_or_colon; body = prefix ^/^ pre_nest (nest 2 t.body) }
        | Three_parts rhs ->
-         Three_parts { rhs with equal_or_colon; start = prefix ^/^ rhs.start })
-    | _ -> Single_part { equal_or_colon; body = pp mty }
+         Three_parts
+           { rhs with
+             equal_or_colon
+           ; start = prefix ^/^ rhs.start
+           ; main = pre_nest rhs.main
+           })
+    | _ -> Single_part { equal_or_colon; body = pp ?preceeding mty }
   ;;
 end
 
@@ -3559,14 +3578,12 @@ end = struct
   let pp_named ~preceeding name mty =
     let name, pre_nest = Preceeding.group_with (Some preceeding) name in
     let doc =
-      match Module_type.as_rhs mty with
-      | Single_part mty ->
-        (* The [:] stays with the module type that follows it. *)
-        group (name ^/^ pre_nest (S.colon ^^ nbsp ^^ nest 2 mty.body))
+      let colon_pre = Preceeding.spaced ~indent:2 S.colon in
+      match Module_type.as_rhs ~punct:(`Attached colon_pre) mty with
+      | Single_part { equal_or_colon = _; body } ->
+        group (name ^/^ pre_nest body)
       | Three_parts { equal_or_colon = _; start; main; stop } ->
-        group
-          (group (name ^/^ pre_nest (group (nest 2 S.colon ^/^ start)))
-           ^/^ pre_nest (nest 2 main ^/^ stop))
+        group (group (name ^/^ pre_nest start) ^/^ pre_nest (main ^/^ stop))
     in
     doc, pre_nest
   ;;
@@ -3710,15 +3727,13 @@ end = struct
       match pmd_body with
       | With_params (params, mty, modes) ->
         let rhs =
-          Module_type.as_rhs mty
-          |> Layout_module_binding.set_punct S.colon
+          Module_type.as_rhs ~punct:(`Separate S.colon) mty
           |> Layout_module_binding.map_rhs_end (with_modes ~modes)
         in
         List.map Functor_parameter.pp params, rhs
       | Without_params (mty, modalities) ->
         let rhs =
-          Module_type.as_rhs mty
-          |> Layout_module_binding.set_punct (equal_sign mty)
+          Module_type.as_rhs ~punct:(`Separate (equal_sign mty)) mty
           |> Layout_module_binding.map_rhs_end (with_modalities ~modalities)
         in
         [], rhs
@@ -3792,9 +3807,8 @@ end = struct
     let rhs =
       Option.map
         (fun mty ->
-          Module_type.as_rhs mty
-          |> Layout_module_binding.set_punct
-               (if subst then S.colon_equals else S.equals))
+          let punct = if subst then S.colon_equals else S.equals in
+          Module_type.as_rhs ~punct:(`Separate punct) mty)
         pmtd_type
     in
     Layout_module_binding.pp
@@ -4195,8 +4209,6 @@ and Layout_module_binding : sig
   (** either map the sole part, or the stop part *)
   val map_rhs_end : (t -> t) -> rhs -> rhs
 
-  val set_punct : t (* equal or colon! *) -> rhs -> rhs
-
   val pp
     :  ?preceeding:Preceeding.t
     -> ?params_indent:int
@@ -4227,11 +4239,6 @@ end = struct
   let map_rhs_end f = function
     | Single_part r -> Single_part { r with body = f r.body }
     | Three_parts r -> Three_parts { r with stop = f r.stop }
-  ;;
-
-  let set_punct equal_or_colon = function
-    | Single_part r -> Single_part { r with equal_or_colon }
-    | Three_parts r -> Three_parts { r with equal_or_colon }
   ;;
 
   let pp
@@ -4589,9 +4596,7 @@ and Module_binding : sig
   val pp_recmods : module_binding list -> t
 end = struct
   let modal_constraint constr mode_l : Layout_module_binding.rhs option =
-    let mty_as_rhs mty =
-      Module_type.as_rhs mty |> Layout_module_binding.set_punct S.colon
-    in
+    let mty_as_rhs mty = Module_type.as_rhs ~punct:(`Separate S.colon) mty in
     match Option.map mty_as_rhs constr, mode_l with
     | None, No_modes -> None
     | Some rhs, modes ->
