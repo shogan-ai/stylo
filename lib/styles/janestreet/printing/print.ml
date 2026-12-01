@@ -1798,9 +1798,10 @@ end = struct
       match ty with
       | None -> me_parts
       | Some c ->
+        let colon_pre = Preceeding.spaced ~indent:2 S.colon in
         Layout_module_binding.map_rhs_end
           (fun t ->
-            group (t ^/^ nest 2 (S.colon ^^ nbsp ^^ nest 2 (Module_type.pp c))))
+            group (t ^/^ nest 2 (Module_type.pp ~preceeding:colon_pre c)))
           me_parts
     in
     group

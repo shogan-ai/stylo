@@ -21,7 +21,8 @@ let _ =
 let _ =
   (module
     M
-      : Sssssssssssssssssssssssssssss)
+      :
+        Sssssssssssssssssssssssssssss)
 ;;
 
 (* the module expression alone
@@ -77,7 +78,8 @@ let _ =
 let _ =
   (module
     M
-      : (* a longer comment *) Sssssssssssss)
+      : (* a longer comment *)
+        Sssssssssssss)
 ;;
 
 (* comments on both sides of
