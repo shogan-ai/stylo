@@ -26,9 +26,8 @@ let hugging ?(indent = 0) delim =
   group (nest indent hint ^^ delim)
 ;;
 
-let parens d =
-  (* fixme: nest 1?? *)
-  group (S.lparen ^^ nest 1 d ^^ hugging ~indent:1 S.rparen)
+let parens ?(indent = 1) d =
+  group (S.lparen ^^ nest indent d ^^ hugging ~indent S.rparen)
 ;;
 
 let is_semi = Tokens.is_token ~which:SEMI
@@ -938,7 +937,7 @@ end = struct
   and pp_alias ?preceeding aliased alias jkind =
     let pre_nest = Preceeding.implied_nest preceeding in
     let aliased = pp ?preceeding aliased in
-    let parens = if Option.is_none jkind then Fun.id else parens in
+    let parens d = if Option.is_none jkind then d else parens d in
     let alias =
       match alias with
       | None -> pp_any jkind
@@ -2398,18 +2397,21 @@ end = struct
         preceeding
         (modes_legacy legacy_modes ^?^ arg_doc ^?^ typ_and_modes)
     in
-    (* The [=] of a default value stays on the same line as the argument. *)
     match default with
     | None -> pre_arg_ty_modes
     | Some d ->
-      pre_arg_ty_modes
-      ^^ nbsp
-      ^^ S.equals
-      ^^ pre_nest (nest default_indent (group (break 1 ^^ Expression.pp d)))
+      flow (* try to fit as much as possible on the line before breaking *)
+        (break 1)
+        [ pre_arg_ty_modes
+        ; S.equals
+        ; pre_nest @@ nest default_indent (Expression.pp d)
+        ]
   ;;
 
   let pp pp_arg arg =
-    let parenthesize doc = if had_parens arg then parens doc else doc in
+    let parenthesize ?indent doc =
+      if had_parens arg then parens ?indent doc else doc
+    in
     group
     @@
     match arg.parg_desc with
@@ -2432,22 +2434,17 @@ end = struct
         ;
         } ->
       (if optional then S.qmark else S.tilde)
-      ^^
-      if had_parens arg
-      then (
-        (* Indented to line up with what follows [~(] or [?(], except for the
-           default value. *)
-        let doc =
-          pp_generic
-            legacy_modes
-            (string name)
-            typ_constraint
-            modes
-            ?default
-            ~default_indent:1
-        in
-        group (S.lparen ^^ nest 2 doc ^^ hugging ~indent:2 S.rparen))
-      else pp_generic legacy_modes (string name) typ_constraint modes ?default
+      ^^ (* Indented to line up with what follows [~(] or [?(], except for the
+            default value. *)
+         parenthesize
+           ~indent:2
+           (pp_generic
+              legacy_modes
+              (string name)
+              typ_constraint
+              modes
+              ?default
+              ~default_indent:1)
     | Parg_labelled
         { optional
         ; legacy_modes
