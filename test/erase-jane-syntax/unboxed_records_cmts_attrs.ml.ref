@@ -50,13 +50,13 @@ let _ = { z; y : int } (* baz *)
 
 (* Attrs around types *)
 type t =
-  { x : (int[@attr])
+  { x : (int [@attr])
   ; y : bool
   }
 
 type t =
   { x : int
-  ; y : (bool[@attr])
+  ; y : (bool [@attr])
   }
 
 type t =

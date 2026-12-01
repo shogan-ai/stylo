@@ -638,18 +638,18 @@ module Interaction_with_existing_syntax = struct
 
   (* modalities on record fields *)
 
-  type t = { x : (t[@globalized]) }
-  type t = A of { x : (t[@globalized]) }
+  type t = { x : (t [@globalized]) }
+  type t = A of { x : (t [@globalized]) }
 
   (* modalities on constructor arguments *)
 
   type t =
-    | A of (typ[@globalized])
-    | B of (typ1[@globalized]) * (typ2[@globalized])
+    | A of (typ [@globalized])
+    | B of (typ1 [@globalized]) * (typ2 [@globalized])
 
   type t =
-    | A : (typ[@globalized]) -> t
-    | B : (typ1[@globalized]) * (typ2[@globalized]) -> t
+    | A : (typ [@globalized]) -> t
+    | B : (typ1 [@globalized]) * (typ2 [@globalized]) -> t
 end
 
 module Regressions = struct

@@ -726,18 +726,12 @@ end = struct
 
   let rec pp
     ?preceeding
-    ?(in_parens = false)
     ({ ptyp_desc = _; ptyp_attributes; ptyp_tokens = _; ptyp_loc = _ } as ct)
     =
     match ct.ptyp_desc with
     | Ptyp_any jk -> pp_any ?preceeding ~attrs:ptyp_attributes jk
     | Ptyp_var (s, jk) -> pp_var ?preceeding s ~attrs:ptyp_attributes jk
     | _ ->
-      let attach_attrs doc =
-        if in_parens
-        then doc ^^ Attribute.pp_list ptyp_attributes
-        else doc ^?^ Attribute.pp_list ptyp_attributes
-      in
       let desc_doc =
         match Arrow.components ct with
         | None -> group (pp_desc ?preceeding ct)
@@ -751,7 +745,8 @@ end = struct
             ~pp_rhs:(Arrow.pp_ret_ty ret)
           |> group ~flatness
       in
-      attach_attrs desc_doc
+      let extra_nest = Preceeding.implied_nest preceeding in
+      Attribute.attach desc_doc ~extra_nest ~attrs:ptyp_attributes
 
   and pp_desc ?preceeding ct =
     let tokens = ct.ptyp_tokens in
@@ -819,8 +814,7 @@ end = struct
 
   and pp_parens ?preceeding ct =
     let lparen, pre_nest = Preceeding.(preceeding + tight S.lparen) in
-    pp ~in_parens:true ~preceeding:lparen ct
-    ^^ pre_nest (hugging ~indent:1 S.rparen)
+    pp ~preceeding:lparen ct ^^ pre_nest (hugging ~indent:1 S.rparen)
 
   and pp_variant
     ?(compact = true)

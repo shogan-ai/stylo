@@ -47,9 +47,9 @@ let _ = (z, (y : int) (* baz *))
 let _ = (z, (y : int)) (* baz *)
 
 (* Attrs around types *)
-type t = (int[@attr]) * bool
-type t = int * (bool[@attr])
-type t = ((int * bool)[@attr])
+type t = (int [@attr]) * bool
+type t = int * (bool [@attr])
+type t = ((int * bool) [@attr])
 type t = int * bool [@@attr]
 
 (* Comments around types *)
