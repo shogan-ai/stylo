@@ -8,8 +8,11 @@ let flush_hint ~ws_before ~ws_after =
 ;;
 
 (* To put at the end of the items of a [struct] or [sig]: comments between the
-   last item and [end] stay indented with the items. *)
-let end_of_body_hint () = snd (flush_hint ~ws_before:softline ~ws_after:empty)
+   last item and [end] stay indented with the items, but is preceeded by a blank
+   line so as to not attach to the item in the next pass. *)
+let end_of_body_hint () =
+  snd (flush_hint ~ws_before:(softline ^^ softline) ~ws_after:empty)
+;;
 
 let add_item ?flatness last_in_group doc item =
   let post_break = if last_in_group then empty else break 0 in

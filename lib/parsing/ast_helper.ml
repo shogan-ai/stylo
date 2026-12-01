@@ -465,7 +465,8 @@ module Mod = struct
   let extension ?loc ?attrs ~tokens a =
     mk ?loc ?attrs ~tokens (Pmod_extension a)
   ;;
-(* let instance ?loc ?attrs a = mk ?loc ?attrs (Pmod_instance a) *)
+
+  (* let instance ?loc ?attrs a = mk ?loc ?attrs (Pmod_instance a) *)
 end
 
 module Sig = struct
@@ -636,7 +637,8 @@ module Ctf = struct
       txt
   ;;
 
-(* let attr d a = [{d with pctf_attributes = d.pctf_attributes @ [a]}] *)
+  (* let attr d a = [{d with pctf_attributes = d.pctf_attributes @ [a]}] *)
+
 
 end
 
@@ -677,7 +679,8 @@ module Cf = struct
   let virtual_ ct = Cfk_virtual ct
   let concrete o e = Cfk_concrete (o, e)
 
-(* let attr d a = [{d with pcf_attributes = d.pcf_attributes @ [a]}] *)
+  (* let attr d a = [{d with pcf_attributes = d.pcf_attributes @ [a]}] *)
+
 
 end
 
