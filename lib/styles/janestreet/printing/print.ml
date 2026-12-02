@@ -997,10 +997,11 @@ end = struct
       |> fst
     | Ppat_tuple (elts, closed) -> pp_tuple ?preceeding closed elts
     | Ppat_unboxed_tuple (elts, closed) ->
-      pp_parens_tuple
+      Parens_tuple.pp
         ~preceeding
-        ~kind:`Unboxed
-        ~closed
+        ~closed:(closed = Closed)
+        ~pp_elt:pp
+        Unboxed
         pat_flatness
         ~attrs:No_attributes
         elts
@@ -1059,11 +1060,11 @@ end = struct
   and pp_parens ~preceeding ~optional flatness pat =
     match pat.ppat_desc with
     | Ppat_tuple (pats, closed) ->
-      let kind = if optional then `Optional else `Regular in
-      pp_parens_tuple
+      Parens_tuple.pp
         ~preceeding
-        ~kind
-        ~closed
+        ~closed:(closed = Closed)
+        ~pp_elt:pp
+        (if optional then Optional else Regular)
         flatness
         ~attrs:pat.ppat_attributes
         pats
@@ -1082,55 +1083,6 @@ end = struct
         Preceeding.(preceeding + tight before ~indent:1)
       in
       pp ~preceeding:before pat ^^ pre_nest after
-
-  and pp_parens_tuple ~preceeding ~attrs ~kind ~closed flatness pats =
-    let lparen, comma_aligner, rparen =
-      match kind with
-      | `Optional ->
-        let cond = Condition.flat flatness in
-        ( opt_token cond "(" ~ws_after:(break 1)
-        , empty
-        , opt_token cond ~ws_before:(break 1) ")" )
-      | `Regular ->
-        let pat_is_flat = Condition.flat flatness in
-        let space_when_multiline =
-          group (vanishing_whitespace pat_is_flat nbsp)
-        in
-        ( S.lparen ^^ space_when_multiline ^^ break 0
-        , empty
-        , space_when_multiline ^^ break 0 ^^ S.rparen )
-      | `Unboxed ->
-        let pat_is_flat = Condition.flat flatness in
-        let space_when_multiline =
-          group (vanishing_whitespace pat_is_flat nbsp)
-        in
-        ( S.hash_lparen ^^ space_when_multiline ^^ break 0
-        , space_when_multiline
-        , space_when_multiline ^^ break 0 ^^ S.rparen )
-    in
-    let indent = if kind = `Unboxed then 3 else 2 in
-    let lparen, pre_nest =
-      (* same remark as in [pp_parens] regarding the explicit indent. *)
-      Preceeding.(preceeding + tight lparen ~indent)
-    in
-    let comma = Preceeding.spaced (comma_aligner ^^ S.comma) in
-    let join a b = a ^^ break 0 ^^ pre_nest b in
-    let pats =
-      foldli
-        (fun i acc pat ->
-          if i = 0
-          then Argument.pp_preceeded ~preceeding:lparen pp pat
-          else join acc (Argument.pp_preceeded ~preceeding:comma pp pat))
-        empty
-        pats
-    in
-    let pats =
-      match closed with
-      | Asttypes.Closed -> pats
-      | Open -> join pats (comma_aligner ^^ S.comma ^/^ S.dotdot)
-    in
-    Attribute.attach ~extra_nest:pre_nest ~attrs pats
-    ^^ pre_nest (hugging ~indent (group rparen))
 
   and pp_open ~preceeding lid p =
     let space =
@@ -1368,10 +1320,11 @@ end = struct
     | Pexp_unboxed_tuple elts ->
       let flatness = flatness_tracker () in
       group ~flatness
-      @@ pp_parens_tuple
+      @@ Parens_tuple.pp
            ~preceeding
-           ~kind:`Unboxed
+           ~pp_elt:pp
            ~attrs:No_attributes
+           Unboxed
            flatness
            elts
     | Pexp_construct (lid, arg) ->
@@ -1891,13 +1844,9 @@ end = struct
             (fun (Uaccess_unboxed_field lid) -> S.dothash ^^ longident lid.txt)
             unboxed_accesses)
 
-  and pp_tuple ?preceeding ?(comma_aligner = empty) ?pre_nest_override elts =
-    let pre_nest =
-      match pre_nest_override with
-      | None -> Preceeding.implied_nest preceeding
-      | Some nest -> nest
-    in
-    let comma = Preceeding.spaced (comma_aligner ^^ S.comma) in
+  and pp_tuple ?preceeding elts =
+    let pre_nest = Preceeding.implied_nest preceeding in
+    let comma = Preceeding.spaced S.comma in
     foldli
       (fun i acc exp ->
         if i = 0
@@ -1910,56 +1859,19 @@ end = struct
       empty
       elts
 
-  and pp_parens_tuple ~preceeding ~attrs ~kind flatness elts =
-    let lparen, comma_aligner, rparen =
-      match kind with
-      | `Optional ->
-        let cond = Condition.flat flatness in
-        ( opt_token cond "(" ~ws_after:(break 1)
-        , None
-        , opt_token cond ~ws_before:(break 1) ")" )
-      | `Regular ->
-        let pat_is_flat = Condition.flat flatness in
-        let space_when_multiline =
-          group (vanishing_whitespace pat_is_flat nbsp)
-        in
-        ( S.lparen ^^ space_when_multiline ^^ break 0
-        , None
-        , space_when_multiline ^^ break 0 ^^ S.rparen )
-      | `Unboxed ->
-        let pat_is_flat = Condition.flat flatness in
-        let space_when_multiline =
-          group (vanishing_whitespace pat_is_flat nbsp)
-        in
-        ( S.hash_lparen ^^ space_when_multiline ^^ break 0
-        , Some space_when_multiline
-        , space_when_multiline ^^ break 0 ^^ S.rparen )
-    in
-    let lparen, pre_nest =
-      (* NB. indent is not guessed correctly by [Preceeding] when given optional
-         tokens. *)
-      let indent = if kind = `Unboxed then 3 else 2 in
-      Preceeding.(preceeding + tight lparen ~indent)
-    in
-    let elts =
-      pp_tuple
-        ~preceeding:lparen
-        ~pre_nest_override:pre_nest
-        elts
-        ?comma_aligner
-    in
-    Attribute.attach ~extra_nest:pre_nest ~attrs elts
-    ^^ pre_nest
-         (hugging ~indent:(if kind = `Unboxed then 3 else 2) (group rparen))
-
   and pp_parens ~preceeding ~optional exp =
     let flatness = flatness_tracker () in
     group ~flatness
     @@
     match exp.pexp_desc with
     | Pexp_tuple elts ->
-      let kind = if optional then `Optional else `Regular in
-      pp_parens_tuple ~preceeding ~kind flatness ~attrs:exp.pexp_attributes elts
+      Parens_tuple.pp
+        ~preceeding
+        ~pp_elt:pp
+        (if optional then Optional else Regular)
+        flatness
+        ~attrs:exp.pexp_attributes
+        elts
     | _ ->
       let indent =
         (* Special case which reproduces inconsistencies in oxcamlformat's
@@ -2551,6 +2463,74 @@ end = struct
         modes
         ?default
       ^^ post
+  ;;
+end
+
+and Parens_tuple : sig
+  type parens_kind =
+    | Optional
+    | Regular
+    | Unboxed
+
+  (** Parenthesized tuples, of expressions or patterns. *)
+  val pp
+    :  preceeding:Preceeding.t option
+    -> attrs:attributes
+    -> ?closed:bool
+    -> pp_elt:(?preceeding:Preceeding.t -> 'a -> t)
+    -> parens_kind
+    -> flatness
+    -> 'a argument list
+    -> t
+end = struct
+  type parens_kind =
+    | Optional
+    | Regular
+    | Unboxed
+
+  let pp ~preceeding ~attrs ?(closed = true) ~pp_elt kind flatness elts =
+    let lparen, comma_aligner, rparen =
+      match kind with
+      | Optional ->
+        let cond = Condition.flat flatness in
+        ( opt_token cond "(" ~ws_after:(break 1)
+        , empty
+        , opt_token cond ~ws_before:(break 1) ")" )
+      | Regular ->
+        let is_flat = Condition.flat flatness in
+        let space_when_multiline = group (vanishing_whitespace is_flat nbsp) in
+        ( S.lparen ^^ space_when_multiline ^^ break 0
+        , empty
+        , space_when_multiline ^^ break 0 ^^ S.rparen )
+      | Unboxed ->
+        let is_flat = Condition.flat flatness in
+        let space_when_multiline = group (vanishing_whitespace is_flat nbsp) in
+        ( S.hash_lparen ^^ space_when_multiline ^^ break 0
+        , space_when_multiline
+        , space_when_multiline ^^ break 0 ^^ S.rparen )
+    in
+    let indent = if kind = Unboxed then 3 else 2 in
+    let lparen, pre_nest =
+      (* NB. indent is not guessed correctly by [Preceeding] when given optional
+         tokens. *)
+      Preceeding.(preceeding + tight lparen ~indent)
+    in
+    let comma = Preceeding.spaced (comma_aligner ^^ S.comma) in
+    let join a b = a ^^ break 0 ^^ pre_nest b in
+    let elts =
+      foldli
+        (fun i acc elt ->
+          if i = 0
+          then Argument.pp_preceeded ~preceeding:lparen pp_elt elt
+          else join acc (Argument.pp_preceeded ~preceeding:comma pp_elt elt))
+        empty
+        elts
+    in
+    let elts =
+      if closed then elts else join elts (comma_aligner ^^ S.comma ^/^ S.dotdot)
+    in
+    Attribute.attach ~extra_nest:pre_nest ~attrs elts
+    ^^ pre_nest (hugging ~indent (group rparen))
   ;;
 end
 
