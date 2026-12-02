@@ -2489,31 +2489,19 @@ end = struct
     | Unboxed
 
   let pp ~preceeding ~attrs ?(closed = true) ~pp_elt kind flatness elts =
+    let is_flat = Condition.flat flatness in
+    let space_when_multiline = group (vanishing_whitespace is_flat nbsp) in
     let lparen, comma_aligner, rparen =
       match kind with
-      | Optional ->
-        let cond = Condition.flat flatness in
-        ( opt_token cond "(" ~ws_after:(break 1)
-        , empty
-        , opt_token cond ~ws_before:(break 1) ")" )
-      | Regular ->
-        let is_flat = Condition.flat flatness in
-        let space_when_multiline = group (vanishing_whitespace is_flat nbsp) in
-        ( S.lparen ^^ space_when_multiline ^^ break 0
-        , empty
-        , space_when_multiline ^^ break 0 ^^ S.rparen )
-      | Unboxed ->
-        let is_flat = Condition.flat flatness in
-        let space_when_multiline = group (vanishing_whitespace is_flat nbsp) in
-        ( S.hash_lparen ^^ space_when_multiline ^^ break 0
-        , space_when_multiline
-        , space_when_multiline ^^ break 0 ^^ S.rparen )
+      | Optional -> opt_token is_flat "(", empty, opt_token is_flat ")"
+      | Regular -> S.lparen, empty, S.rparen
+      | Unboxed -> S.hash_lparen, space_when_multiline, S.rparen
     in
     let indent = if kind = Unboxed then 3 else 2 in
     let lparen, pre_nest =
       (* NB. indent is not guessed correctly by [Preceeding] when given optional
          tokens. *)
-      Preceeding.(preceeding + tight lparen ~indent)
+      Preceeding.(preceeding + tight (lparen ^^ space_when_multiline) ~indent)
     in
     let comma = Preceeding.spaced (comma_aligner ^^ S.comma) in
     let join a b = a ^^ break 0 ^^ pre_nest b in
@@ -2530,7 +2518,8 @@ end = struct
       if closed then elts else join elts (comma_aligner ^^ S.comma ^/^ S.dotdot)
     in
     Attribute.attach ~extra_nest:pre_nest ~attrs elts
-    ^^ pre_nest (hugging ~indent (group rparen))
+    ^^ pre_nest
+         (hugging ~indent (group (space_when_multiline ^^ break 0 ^^ rparen)))
   ;;
 end
 
