@@ -997,10 +997,14 @@ end = struct
       |> fst
     | Ppat_tuple (elts, closed) -> pp_tuple ?preceeding closed elts
     | Ppat_unboxed_tuple (elts, cf) ->
-      let pre_hash_lparen, _ =
-        Preceeding.(preceeding + tight ~indent:1 S.hash_lparen)
+      (* Like [( a, b )]: a space inside the parentheses when on several lines.
+         *)
+      let space () = vanishing_whitespace (Condition.flat pat_flatness) nbsp in
+      let pre_hash_lparen, pre_nest =
+        Preceeding.(preceeding + tight ~indent:1 (S.hash_lparen ^^ space ()))
       in
-      pp_tuple ~preceeding:pre_hash_lparen cf elts ^^ hugging ~indent:1 S.rparen
+      pp_tuple ~preceeding:pre_hash_lparen cf elts
+      ^^ pre_nest (hugging ~indent:1 (space () ^^ S.rparen))
     | Ppat_construct (lid, arg) -> pp_construct ~preceeding lid arg
     | Ppat_variant (lbl, arg) -> pp_variant ~preceeding lbl arg
     | Ppat_record (fields, cf) ->
