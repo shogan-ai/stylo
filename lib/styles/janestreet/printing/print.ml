@@ -2613,7 +2613,9 @@ end = struct
         elts
     in
     let elts =
-      if closed then elts else join elts (comma_aligner ^^ S.comma ^/^ S.dotdot)
+      if closed
+      then elts
+      else join elts (Preceeding.group_with (Some comma) S.dotdot |> fst)
     in
     Attribute.attach ~extra_nest:pre_nest ~attrs elts
     ^^ pre_nest

@@ -1,30 +1,26 @@
 let f = function
   | ( ~aaaaaaaaaaaaaaa
     , ~bbbbbbbbbbbbbbbbbbb
-    ,
-    .. ) -> 1
+    , .. ) -> 1
 ;;
 
 let f = function
   | ( ~aaaaaaaaaaaaaaa
     , ~bbbbbbbbbbbbbbbbbbb
-    ,
-    .. ) -> 1
+    , .. ) -> 1
 ;;
 
 let f = function
   | Some
       ( ~aaaaaaaaaaaaaaa
       , ~bbbbbbbbbbbbbbbbbbb
-      ,
-      .. ) -> 1
+      , .. ) -> 1
 ;;
 
 let f = function
   | #( ~aaaaaaaaaaaaaaa
      , ~bbbbbbbbbbbbbbbbbbb
-     ,
-    .. ) -> 1
+     , .. ) -> 1
 ;;
 
 (* Nothing to split when it fits.
