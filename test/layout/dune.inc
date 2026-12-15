@@ -689,6 +689,16 @@
   (action (diff %{dep:expressions_patterns_and_types__stack.ml.stylo} %{dep:expressions_patterns_and_types__stack.ml.out})))
 
 (rule
+  (target expressions_patterns_and_types__tokens_after_a_refutation_case.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:expressions_patterns_and_types__tokens_after_a_refutation_case.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__tokens_after_a_refutation_case.ml.stylo} %{dep:expressions_patterns_and_types__tokens_after_a_refutation_case.ml.out})))
+
+(rule
   (target expressions_patterns_and_types__trailing_function_after_arguments_on_their_own_lines.ml.out)
   (action
     (with-stdout-to %{target}
