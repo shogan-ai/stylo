@@ -1099,11 +1099,11 @@ end = struct
       Preceeding.group_with preceeding (S.hash ^^ longident lid.txt) |> fst
     | Ppat_lazy p ->
       let lazy_, pre_nest = Preceeding.group_with preceeding !!S.lazy_ in
-      lazy_ ^/^ pre_nest @@ nest 2 (pp p)
+      lazy_ ^^ pp_arg ~pre_nest (pp p)
     | Ppat_unpack (path, ty) -> pp_unpack ~preceeding p.ppat_ext_attr path ty
     | Ppat_exception p ->
       let exn, pre_nest = Preceeding.group_with preceeding !!S.exception_ in
-      exn ^/^ pre_nest @@ nest 2 (pp p)
+      exn ^^ pp_arg ~pre_nest (pp p)
     | Ppat_effect (p1, p2) ->
       let eff, pre_nest = Preceeding.group_with preceeding !!S.effect_ in
       eff ^/^ pre_nest @@ nest 2 (pp p1 ^^ S.comma ^/^ pp p2)
@@ -1266,18 +1266,19 @@ end = struct
     | Closed -> pats
     | Open -> comma_join pats S.dotdot
 
+  and pp_arg ~pre_nest arg = group (break 1 ^^ pre_nest (nest 2 arg))
+
   and pp_construct ~preceeding name arg_opt =
     let name, pre_nest =
       Preceeding.group_with preceeding (constr_longident name.txt)
     in
     match arg_opt with
     | None -> name
-    | Some ([], arg_pat) -> name ^/^ pre_nest @@ nest 2 (pp arg_pat)
+    | Some ([], arg_pat) -> name ^^ pp_arg ~pre_nest (pp arg_pat)
     | Some (bindings, arg_pat) ->
       name
-      ^/^ pre_nest
-      @@ nest
-           2
+      ^^ pp_arg
+           ~pre_nest
            (parens (S.type_ ^/^ flow_map (break 1) Newtype.pp bindings)
             ^/^ pp arg_pat)
 
@@ -1285,7 +1286,9 @@ end = struct
     let tag, pre_nest =
       Preceeding.group_with preceeding (S.bquote ^^ string lbl)
     in
-    tag ^?^ pre_nest @@ nest 2 (optional pp pat_o)
+    match pat_o with
+    | None -> tag
+    | Some pat -> tag ^^ pp_arg ~pre_nest (pp pat)
 
   and pp_record ~preceeding ?(unboxed = false) nb_semis closed_flag fields =
     let semi_as_term =

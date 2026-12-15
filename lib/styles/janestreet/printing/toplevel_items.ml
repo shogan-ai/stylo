@@ -190,8 +190,7 @@ module Struct = struct
     | Pstr_docstring _, Pstr_docstring _
     | Pstr_attribute _, Pstr_attribute _ -> true
     | (* Keeping this match non-fragile to better track language updates. *)
-      ( ( Pstr_eval
-          _
+      ( ( Pstr_eval _
       (* never grouping those *)
         | Pstr_value _
         | Pstr_primitive _
@@ -251,8 +250,7 @@ module Sig = struct
     | Psig_docstring _, Psig_docstring _
     | Psig_attribute _, Psig_attribute _ -> true
     | (* Keeping this match non-fragile to better track language updates. *)
-      ( ( Psig_value
-          _
+      ( ( Psig_value _
         | Psig_type _
         | Psig_typesubst _
         | Psig_typext _
