@@ -419,6 +419,16 @@
   (action (diff %{dep:comments__comment_that_starts_a_labelled_argument.ml.stylo} %{dep:comments__comment_that_starts_a_labelled_argument.ml.out})))
 
 (rule
+  (target comments__long_comment_before_a_pattern_with_an_argument.34.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 34 %{dep:comments__long_comment_before_a_pattern_with_an_argument.34.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__long_comment_before_a_pattern_with_an_argument.34.ml.stylo} %{dep:comments__long_comment_before_a_pattern_with_an_argument.34.ml.out})))
+
+(rule
   (target comments_insertion.ml.out)
   (action
     (with-stdout-to %{target}
