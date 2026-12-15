@@ -1411,21 +1411,8 @@ end = struct
     | Pexp_add_or_sub (op, arg) ->
       let op, pre_nest = Preceeding.group_with preceeding (string op) in
       op ^^ opt_space_then_pp ~extra_nest:pre_nest arg
-    | Pexp_infix_apply
-        { op =
-            { pexp_desc = Pexp_ident { txt = { desc = Lident (Op s); _ }; _ }
-            ; _
-            } as op
-        ; arg1
-        ; arg2 =
-            { pexp_desc = Pexp_ident { txt = { desc = Lident (Str _); _ }; _ }
-            ; pexp_attributes = No_attributes
-            ; _
-            } as arg2
-        }
-      when String.length s > 0 && s.[0] = '#' ->
-      (* js_of_ocaml's [##] and [##.]: no spaces, as in [x##.y##z]. *)
-      pp ?preceeding arg1 ^^ pp_op op ^^ pp arg2
+    | Pexp_infix_apply { op; arg1; arg2 } when is_tight_hash_op op arg2 ->
+      group (pp_tight_hash_chain ?preceeding ~op arg1 arg2)
     | Pexp_infix_apply { op; arg1; arg2 } ->
       let pre_nest = Preceeding.implied_nest preceeding in
       let op_prec = Precedence.of_infix_op op in
@@ -2077,6 +2064,34 @@ end = struct
               (pp_op_apply ~on_right:true ~op:next_op ~op_prec:next_op_prec arg2
                |> Attribute.attach ~attrs:arg.pexp_attributes))
     | _ -> default op
+
+  (* js_of_ocaml's [##] and [##.]: no spaces, as in [x##.y##z]. *)
+  and is_tight_hash_op op arg2 =
+    match op.pexp_desc, arg2 with
+    | ( Pexp_ident { txt = { desc = Lident (Op s); _ }; _ }
+      , { pexp_desc = Pexp_ident { txt = { desc = Lident (Str _); _ }; _ }
+        ; pexp_attributes = No_attributes
+        ; _
+        } ) -> String.starts_with ~prefix:"#" s
+    | _ -> false
+
+  (* As for other infix operators, a chain that doesn't fit has one operator at
+     the start of each line. *)
+  and pp_tight_hash_chain ?preceeding ~op arg1 arg2 =
+    let pre_nest = Preceeding.implied_nest preceeding in
+    let lhs =
+      match arg1 with
+      | { pexp_desc = Pexp_infix_apply { op; arg1; arg2 }
+        ; pexp_attributes = No_attributes
+        ; _
+        }
+        when is_tight_hash_op op arg2 ->
+        pp_tight_hash_chain ?preceeding ~op arg1 arg2
+      | _ -> pp ?preceeding arg1
+    in
+    lhs
+    ^^ break 0
+    ^^ pre_nest (pp ~preceeding:(Preceeding.tight (pp_op op)) arg2)
 
   and pp_cons ?preceeding ?(on_right = false) lst =
     match lst.pexp_desc with

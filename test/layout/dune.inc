@@ -559,6 +559,16 @@
   (action (diff %{dep:expressions_patterns_and_types__js_of_ocaml_operators.ml.stylo} %{dep:expressions_patterns_and_types__js_of_ocaml_operators.ml.out})))
 
 (rule
+  (target expressions_patterns_and_types__js_of_ocaml_operators_that_dont_fit.34.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 34 %{dep:expressions_patterns_and_types__js_of_ocaml_operators_that_dont_fit.34.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__js_of_ocaml_operators_that_dont_fit.34.ml.stylo} %{dep:expressions_patterns_and_types__js_of_ocaml_operators_that_dont_fit.34.ml.out})))
+
+(rule
   (target expressions_patterns_and_types__labelled_fun_with_parameters_and_a_return_type.ml.out)
   (action
     (with-stdout-to %{target}
