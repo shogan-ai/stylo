@@ -609,6 +609,16 @@
   (action (diff %{dep:expressions_patterns_and_types__one_line_top_level_let_with_a_doc_comment.ml.stylo} %{dep:expressions_patterns_and_types__one_line_top_level_let_with_a_doc_comment.ml.out})))
 
 (rule
+  (target expressions_patterns_and_types__open_tuple_pattern_that_doesnt_fit.34.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 34 %{dep:expressions_patterns_and_types__open_tuple_pattern_that_doesnt_fit.34.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:expressions_patterns_and_types__open_tuple_pattern_that_doesnt_fit.34.ml.stylo} %{dep:expressions_patterns_and_types__open_tuple_pattern_that_doesnt_fit.34.ml.out})))
+
+(rule
   (target expressions_patterns_and_types__poly_variant_tag_that_doesnt_fit_after_the_pipe.ml.out)
   (action
     (with-stdout-to %{target}
