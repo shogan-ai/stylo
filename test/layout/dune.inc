@@ -199,6 +199,16 @@
   (action (diff %{dep:closing_delimiters_near_the_limit__other_constructs.30.ml.stylo} %{dep:closing_delimiters_near_the_limit__other_constructs.30.ml.out})))
 
 (rule
+  (target cmts_nesting.50.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 50 %{dep:cmts_nesting.50.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:cmts_nesting.50.ml.stylo} %{dep:cmts_nesting.50.ml.out})))
+
+(rule
   (target comment_and_case.14.ml.out)
   (action
     (with-stdout-to %{target}
