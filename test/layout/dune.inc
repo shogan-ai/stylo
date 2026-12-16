@@ -369,6 +369,16 @@
   (action (diff %{dep:comments__comment_before_a_match.ml.stylo} %{dep:comments__comment_before_a_match.ml.out})))
 
 (rule
+  (target comments__comment_before_a_match_after_tokens_that_can_break.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_before_a_match_after_tokens_that_can_break.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_before_a_match_after_tokens_that_can_break.ml.stylo} %{dep:comments__comment_before_a_match_after_tokens_that_can_break.ml.out})))
+
+(rule
   (target comments__comment_before_a_mutable_record_field.ml.out)
   (action
     (with-stdout-to %{target}
