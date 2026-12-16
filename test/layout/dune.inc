@@ -1049,6 +1049,16 @@
   (action (diff %{dep:preceeding_and_comments.ml.stylo} %{dep:preceeding_and_comments.ml.out})))
 
 (rule
+  (target record_field_coercion_that_doesnt_fit.50.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 50 %{dep:record_field_coercion_that_doesnt_fit.50.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:record_field_coercion_that_doesnt_fit.50.ml.stylo} %{dep:record_field_coercion_that_doesnt_fit.50.ml.out})))
+
+(rule
   (target record_patterns__first_field_after_tokens_that_can_break.30.ml.out)
   (action
     (with-stdout-to %{target}
@@ -1187,4 +1197,14 @@
 (rule
   (alias runtest)
   (action (diff %{dep:tuples.ml.stylo} %{dep:tuples.ml.out})))
+
+(rule
+  (target value_constraints_that_dont_fit.50.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 50 %{dep:value_constraints_that_dont_fit.50.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:value_constraints_that_dont_fit.50.ml.stylo} %{dep:value_constraints_that_dont_fit.50.ml.out})))
 
