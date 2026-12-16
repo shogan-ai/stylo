@@ -1019,6 +1019,26 @@
   (action (diff %{dep:preceeding_and_comments.ml.stylo} %{dep:preceeding_and_comments.ml.out})))
 
 (rule
+  (target record_patterns__first_field_after_tokens_that_can_break.30.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 30 %{dep:record_patterns__first_field_after_tokens_that_can_break.30.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:record_patterns__first_field_after_tokens_that_can_break.30.ml.stylo} %{dep:record_patterns__first_field_after_tokens_that_can_break.30.ml.out})))
+
+(rule
+  (target record_patterns__first_field_after_tokens_that_can_break_and_a_comment.60.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 60 %{dep:record_patterns__first_field_after_tokens_that_can_break_and_a_comment.60.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:record_patterns__first_field_after_tokens_that_can_break_and_a_comment.60.ml.stylo} %{dep:record_patterns__first_field_after_tokens_that_can_break_and_a_comment.60.ml.out})))
+
+(rule
   (target relative_nest.ml.out)
   (action
     (with-stdout-to %{target}
