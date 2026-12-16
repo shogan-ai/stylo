@@ -789,6 +789,16 @@
   (action (diff %{dep:flushhint_induced_reorderings.ml.stylo} %{dep:flushhint_induced_reorderings.ml.out})))
 
 (rule
+  (target if_after_tokens_that_can_break.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:if_after_tokens_that_can_break.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:if_after_tokens_that_can_break.ml.stylo} %{dep:if_after_tokens_that_can_break.ml.out})))
+
+(rule
   (target jst_comment_kinds.mli.out)
   (action
     (with-stdout-to %{target}
