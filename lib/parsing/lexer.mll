@@ -1479,7 +1479,16 @@ and skip_hash_bang = parse
       | _ ->
           previous_token := Some tok;
           let start_pos = lexeme_start_p lexbuf in
-          Line_indent.new_info lines_for_comments start_pos;
+          let lines_for_comments, next_pos =
+            match tok, lines_for_comments with
+            | EOF, _ ->
+              (* We never print blank lines at the end of a file, so the
+                 placement of comments shouldn't depend on them: they're handled
+                 as if the file ended with a single newline. *)
+              NewLine, { start_pos with pos_bol = start_pos.pos_cnum }
+            | _ -> lines_for_comments, start_pos
+          in
+          Line_indent.new_info lines_for_comments next_pos;
           Option.iter (Staged_comments.unstage lines_for_comments) sc_opt;
           attach lines_for_docstrings docs post_pos start_pos;
           match tok with
