@@ -4,9 +4,7 @@ let f = function
   | x
     ::
        { (* comment *)
-         range_type
-    =
-           Former_replace
+         range_type = Former_replace
        ; hunk_index = _
        }
     :: _ -> ()
@@ -16,9 +14,7 @@ let f = function
   | x
     ::
        ({ (* comment *)
-          range_type
-    =
-            Former_replace
+          range_type = Former_replace
         ; hunk_index = _
         }
         :: _ as tl) -> ()

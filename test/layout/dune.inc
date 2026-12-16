@@ -399,6 +399,16 @@
   (action (diff %{dep:comments__comment_before_a_record_field_in_a_record_that_fits_on_one_line.ml.stylo} %{dep:comments__comment_before_a_record_field_in_a_record_that_fits_on_one_line.ml.out})))
 
 (rule
+  (target comments__comment_before_a_record_field_with_a_type.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_before_a_record_field_with_a_type.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_before_a_record_field_with_a_type.ml.stylo} %{dep:comments__comment_before_a_record_field_with_a_type.ml.out})))
+
+(rule
   (target comments__comment_before_a_semicolon.ml.out)
   (action
     (with-stdout-to %{target}

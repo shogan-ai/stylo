@@ -23,8 +23,7 @@ let f = function
   | x
     ::
        ( { Range_info.
-             range_type
-    =
+             range_type =
              `Former_replace _
          ; hunk_index = _
          }
@@ -37,8 +36,7 @@ let f = function
 
 let f = function
   | ( { Range_info.range_type
-        =
-          `Former_replace _
+        = `Former_replace _
       ; hunk_index
       }
     , Prev (prev, None) )
@@ -48,7 +46,6 @@ let f = function
 let f = function
   | Insert_before_comment
       { after_non_spaced_break
-        =
-          true
+        = true
       } -> ()
 ;;

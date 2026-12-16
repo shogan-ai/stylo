@@ -78,26 +78,6 @@ let ( + ) fst_opt snd =
     (chunks, nest), fst_nest
 ;;
 
-let rec can_break : Document.t -> bool = function
-  | Whitespace { value = Break _ | Line_break _; _ } -> true
-  | Cat (_, a, b) -> can_break a || can_break b
-  | Nest (_, _, _, d) | Group (_, _, _, d) -> can_break d
-  | Empty
-  | Whitespace { value = Non_breakable; _ }
-  | Token _
-  | Directive _
-  | Comment _
-  | Comments_flushing_hint _ -> false
-;;
-
-let never_breaks = function
-  | None -> true
-  | Some (chunks, _) ->
-    List.for_all
-      (fun chunk -> not (can_break chunk.pre_doc || can_break chunk.space))
-      chunks
-;;
-
 let group_with t doc =
   match t with
   | None -> doc, Fun.id

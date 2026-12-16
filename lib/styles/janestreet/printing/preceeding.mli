@@ -29,7 +29,3 @@ val field_semi : flatness:Document.flatness -> t
 
 val ( + ) : t option -> t -> t * nest_fun
 val group_with : t option -> Document.t -> Document.t * nest_fun
-
-(** Whether there's no line break possible in the preceeding tokens (ignoring
-    comments). *)
-val never_breaks : t option -> bool

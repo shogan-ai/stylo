@@ -1317,20 +1317,11 @@ end = struct
            if i = 0
            then
              (* acc = empty *)
-             Record_field.pp
-               ~whole_field:(Preceeding.never_breaks (Some pre_lbrace))
-               ~preceeding:pre_lbrace
-               pp
-               field
+             Record_field.pp ~preceeding:pre_lbrace pp field
            else
              acc
              ^^ break 0
-             ^^ pre_nest
-                  (Record_field.pp
-                     ~whole_field:true
-                     ~preceeding:semi_as_pre
-                     pp
-                     field))
+             ^^ pre_nest (Record_field.pp ~preceeding:semi_as_pre pp field))
          empty
          fields
        ^^ pre_nest
@@ -2162,20 +2153,12 @@ end = struct
           then
             acc
             ^?^ nest_first_field
-                  (Record_field.pp
-                     ~whole_field:(Preceeding.never_breaks first_pre)
-                     ?preceeding:first_pre
-                     pp
-                     field)
+                  (Record_field.pp ?preceeding:first_pre pp field)
           else
             acc
             ^^ break 0
             ^^ pre_nest
-            @@ Record_field.pp
-                 ~whole_field:true
-                 ~preceeding:semi_as_pre
-                 pp
-                 field)
+            @@ Record_field.pp ~preceeding:semi_as_pre pp field)
         first_part
         fields
     in
@@ -2206,39 +2189,21 @@ end = struct
 end
 
 and Record_field : sig
-  (** With [~whole_field:true], the whole field goes in the group of the
-      [preceeding] [{] or [;], so that comments after them don't affect the
-      field's layout. *)
-  val pp
-    :  ?whole_field:bool
-    -> ?preceeding:Preceeding.t
-    -> ('a -> t)
-    -> 'a record_field
-    -> t
+  val pp : ?preceeding:Preceeding.t -> ('a -> t) -> 'a record_field -> t
 end = struct
-  let pp_parts ~name ~pre_nest pp_value rf =
-    let lhs =
-      (* A [: type] that doesn't fit on the line lines up with the name. *)
-      name
-      ^?^ pre_nest (optional (fun v -> group @@ Type_constraint.pp v) rf.typ)
+  let pp ?preceeding pp_value rf =
+    let name, pre_nest =
+      Preceeding.group_with preceeding (longident rf.field_name.txt)
+    in
+    (* A [: type] that doesn't fit on the line lines up with the name. *)
+    let typ = optional (fun v -> group @@ Type_constraint.pp v) rf.typ in
+    let equals, value =
+      match rf.value with
+      | None -> empty, empty
+      | Some v -> S.equals, nest 2 (pp_value v)
     in
     group
-    @@
-    match rf.value with
-    | None -> lhs
-    | Some v -> group (lhs ^/^ S.equals) ^/^ pre_nest @@ nest 2 (pp_value v)
-  ;;
-
-  let pp ?(whole_field = false) ?preceeding pp_value rf =
-    let name = longident rf.field_name.txt in
-    if whole_field
-    then
-      pp_parts ~name ~pre_nest:Fun.id pp_value rf
-      |> Preceeding.group_with preceeding
-      |> fst
-    else (
-      let name, pre_nest = Preceeding.group_with preceeding name in
-      pp_parts ~name ~pre_nest pp_value rf)
+      (flow (break 1) [ name; pre_nest typ; pre_nest equals; pre_nest value ])
   ;;
 end
 
