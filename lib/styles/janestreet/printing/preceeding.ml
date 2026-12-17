@@ -40,11 +40,7 @@ let mk ?indent ?(after_comments = break 1) doc space =
 ;;
 
 let tight ?indent doc = mk doc empty ?indent
-let spaced ?indent doc = mk doc (break 1) ?indent
-
-(* There's no point in breaking after a separating [;]: the item would start at
-   the same column on the next line. *)
-let semi = mk Syntax.semi nbsp
+let spaced ?indent ?after_comments doc = mk doc nbsp ?indent ?after_comments
 
 (* [softest_line] never prints anything here: when the group tracked by
    [flatness] is broken, its infinite requirement forces the groups around it to
@@ -54,7 +50,7 @@ let line_if_broken flatness =
 ;;
 
 let field_semi ~flatness =
-  mk Syntax.semi nbsp ~after_comments:(line_if_broken flatness)
+  spaced Syntax.semi ~after_comments:(line_if_broken flatness)
 ;;
 
 let preceed ~by:t doc =

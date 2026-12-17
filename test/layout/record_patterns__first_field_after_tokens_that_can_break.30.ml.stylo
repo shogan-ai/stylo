@@ -21,8 +21,7 @@ let f = function
 
 let f = function
   | x
-    ::
-       ( { Range_info.
+    :: ( { Range_info.
              range_type =
              `Former_replace _
          ; hunk_index = _

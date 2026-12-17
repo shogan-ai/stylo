@@ -56,8 +56,7 @@ let handle_stored_message5
 let handle_stored_message6
   (type wrapped_msg_t)
   t
-  (module
-    Messages : (* {v
+  (module Messages : (* {v
 some really
              multiline
              comment.

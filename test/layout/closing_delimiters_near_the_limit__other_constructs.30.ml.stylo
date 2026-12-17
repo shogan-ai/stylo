@@ -844,8 +844,7 @@ val f
     'a -> 'a
 
 val f
-  :
-    (repr_
+  : (repr_
      'aaaaaaaaaa (* c *))
     .
     'a -> 'a
@@ -921,8 +920,7 @@ let _ =
 ;;
 
 let _ =
-  <[
-     aaaaaaaaaaaaaaaaaaaaaaaaaa
+  <[ aaaaaaaaaaaaaaaaaaaaaaaaaa
   ]>
 ;;
 

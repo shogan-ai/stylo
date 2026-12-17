@@ -887,9 +887,7 @@ end = struct
       | rf :: rfs ->
         let indent = Requirement.to_int (requirement init) + 1 in
         let first_pre, _ = Preceeding.(preceeding + spaced init) in
-        (* TODO: should [Preceeding.spaced] always put a [nbsp] instead of a
-           [break 1]? *)
-        let pipe_pre = Preceeding.mk S.pipe nbsp ~indent in
+        let pipe_pre = Preceeding.spaced S.pipe ~indent in
         let rf = row_field first_pre rf in
         let rfs = List.map (fun rf -> pre_nest (row_field pipe_pre rf)) rfs in
         separate (if compact then break 1 else hardline) (rf :: rfs)
@@ -945,7 +943,7 @@ end = struct
     in
     let pre_nest = Preceeding.implied_nest preceeding in
     (* Like ocamlformat, a [*] starts a line and is followed by its element. *)
-    let star = Preceeding.mk S.star nbsp in
+    let star = Preceeding.spaced S.star in
     let elts =
       List.mapi
         (fun i elt ->
@@ -1083,7 +1081,7 @@ end = struct
       in
       let pre_nest = Preceeding.implied_nest preceeding in
       (* There's no point in breaking after a [|]. *)
-      let pipe_pre = Preceeding.mk S.pipe nbsp in
+      let pipe_pre = Preceeding.spaced S.pipe in
       alternatives ~cmt_before:false p1
       @ alternatives
           ~cmt_before:(comment_attached_to_first_child p.ppat_tokens)
@@ -1192,7 +1190,7 @@ end = struct
         (* Is [~indent:2] correct for arrays? *)
         Preceeding.(preceeding + spaced opn ~indent:2)
       in
-      let semi_as_pre = Preceeding.semi in
+      let semi_as_pre = Preceeding.spaced S.semi in
       let opn_and_pats =
         List.mapi
           (fun i pat ->
@@ -1245,15 +1243,17 @@ end = struct
       ^^ pre_nest (hugging ~indent:2 S.rparen)
     | Some mty ->
       let preceeding, _ =
-        Preceeding.(
-          Some preceeding + spaced ~indent:0 (path ^^ nbsp ^^ S.colon))
+        Preceeding.(Some preceeding + spaced ~indent:0 path)
+      in
+      let preceeding, _ =
+        Preceeding.(Some preceeding + spaced ~indent:0 S.colon)
       in
       Module_type.pp ~preceeding mty ^^ pre_nest (hugging ~indent:2 S.rparen)
 
   and pp_tuple ?preceeding closed pats =
     let pre_nest = Preceeding.implied_nest preceeding in
     (* Like [;], there's no point in breaking after a [,]. *)
-    let comma = Preceeding.mk S.comma nbsp in
+    let comma = Preceeding.spaced S.comma in
     let comma_join a b = a ^^ pre_nest (break 0 ^^ b) in
     let pats =
       foldli
@@ -1307,7 +1307,7 @@ end = struct
       let lbrace = if unboxed then S.hash_lbrace else S.lbrace in
       Preceeding.(
         preceeding
-        + mk lbrace nbsp ~indent:2 ~after_comments:(line_if_broken flatness))
+        + spaced lbrace ~indent:2 ~after_comments:(line_if_broken flatness))
     in
     let semi_as_pre = Preceeding.field_semi ~flatness in
     group
@@ -1836,7 +1836,7 @@ end = struct
         (* Is [~indent:2] correct for arrays? *)
         Preceeding.(preceeding + spaced opn ~indent:2)
       in
-      let semi_as_pre = Preceeding.semi in
+      let semi_as_pre = Preceeding.spaced S.semi in
       let opn_and_elts =
         foldli
           (fun i acc elt ->
@@ -1974,7 +1974,7 @@ end = struct
   and pp_tuple ?preceeding elts =
     let pre_nest = Preceeding.implied_nest preceeding in
     (* Like [;], there's no point in breaking after a [,]. *)
-    let comma = Preceeding.mk S.comma nbsp in
+    let comma = Preceeding.spaced S.comma in
     foldli
       (fun i acc exp ->
         if i = 0
@@ -2143,7 +2143,7 @@ end = struct
       let lbrace = if unboxed then S.hash_lbrace else S.lbrace in
       Preceeding.(
         preceeding
-        + mk lbrace nbsp ~indent:2 ~after_comments:(line_if_broken flatness))
+        + spaced lbrace ~indent:2 ~after_comments:(line_if_broken flatness))
     in
     let first_part, nest_first_field, first_pre =
       match expr_opt with
@@ -2360,7 +2360,7 @@ end = struct
             p2
       | _ -> [ cmt_before, p ]
     in
-    let pipe_pre = Some (Preceeding.mk S.pipe nbsp) in
+    let pipe_pre = Some (Preceeding.spaced S.pipe) in
     let first_pre = if pipe then pipe_pre else None in
     split_top_or ~cmt_before:false p
     |> List.mapi (fun i (cmt_before, pat) ->
@@ -2679,7 +2679,7 @@ end = struct
       Preceeding.(preceeding + tight (lparen ^^ space_when_multiline) ~indent)
     in
     (* Like [;], there's no point in breaking after a [,]. *)
-    let comma = Preceeding.mk (comma_aligner ^^ S.comma) nbsp in
+    let comma = Preceeding.spaced (comma_aligner ^^ S.comma) in
     let join a b = a ^^ break 0 ^^ pre_nest b in
     let elts =
       foldli
@@ -2770,7 +2770,7 @@ end = struct
   let with_type punct ct =
     (* [Preceeding] lays out comments between [punct] and the type. *)
     Core_type.pp ct
-    |> Preceeding.group_with (Some (Preceeding.mk punct nbsp))
+    |> Preceeding.group_with (Some (Preceeding.spaced punct))
     |> fst
   ;;
 
@@ -2963,7 +2963,7 @@ end = struct
             if List.exists is_semi lbl.pld_tokens then S.semi else empty
           in
           let preceeding =
-            Preceeding.mk preceding_tok nbsp ~indent:2 ~after_comments:hardline
+            Preceeding.spaced preceding_tok ~indent:2 ~after_comments:hardline
           in
           next_tok, group (pp_field ~preceeding lbl))
         (if unboxed then S.hash_lbrace else S.lbrace)
@@ -4296,7 +4296,7 @@ end = struct
       when pmod_attributes = No_attributes ->
       let struct_, main, end_ = Structure.pp_parts attrs str in
       let end_ = Attribute.attach end_ ~attrs:attrs2 in
-      let functor_ = Preceeding.mk ~indent:0 (pp m1) nbsp in
+      let functor_ = Preceeding.spaced ~indent:0 (pp m1) in
       let start, _ =
         Preceeding.group_with (Some functor_) (group (S.lparen ^^ struct_))
       in

@@ -21,8 +21,7 @@ let x =
 (* A condition that doesn't fit on the line *)
 
 let x =
-  [
-    (if Map.length pruned_some_dirs_aaaaaaaaaaaaaaaaaaaaa
+  [ (if Map.length pruned_some_dirs_aaaaaaaaaaaaaaaaaaaaa
         = Map.length some_dirs_bbbbbbbbbbbbbbbbbbbbbbbbbbb
      then a
      else b)
@@ -31,8 +30,7 @@ let x =
 
 let x =
   foo
-  ::
-     (if Map.length pruned_some_dirs_aaaaaaaaaaaaaaaaaaaaa
+  :: (if Map.length pruned_some_dirs_aaaaaaaaaaaaaaaaaaaaa
          = Map.length some_dirs_bbbbbbbbbbbbbbbbbbbbbbbbbbb
       then a
       else b)

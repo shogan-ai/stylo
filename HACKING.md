@@ -106,11 +106,11 @@ you do want a `nbsp`, then be explicit about what happens to comments. The
 correct way to do that is usually to go through
 [`Preceeding`](./lib/styles/janestreet/printing/preceeding.mli):
 ```ocaml
-let a = Preceeding.mk a nbsp in
+let a = Preceeding.spaced a in
 fst (Preceeding.group_with (Some a) b)
 ```
-Here the `nbsp` is only used when there are no comments. Otherwise they are
-printed right after `a`, and are separated from `b` by `after_comments` (by
+Without comments, `a` and `b` are separated by a `nbsp`. Otherwise the comments
+are printed right after `a`, and are separated from `b` by `after_comments` (by
 default `break 1`). When `b` has its own printing function, pass it the
 `Preceeding.t` (most of them take a `?preceeding` argument) rather than calling
 `group_with` yourself.

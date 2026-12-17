@@ -21,8 +21,7 @@ let _ =
 let _ =
   (module
     M
-      :
-        Sssssssssssssssssssssssssssss)
+      : Sssssssssssssssssssssssssssss)
 ;;
 
 (* the module expression alone

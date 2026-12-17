@@ -2,8 +2,7 @@
 
 let f = function
   | x
-    ::
-       { (* comment *)
+    :: { (* comment *)
          range_type = Former_replace
        ; hunk_index = _
        }
@@ -12,8 +11,7 @@ let f = function
 
 let f = function
   | x
-    ::
-       ({ (* comment *)
+    :: ({ (* comment *)
           range_type = Former_replace
         ; hunk_index = _
         }
