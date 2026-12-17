@@ -3347,7 +3347,9 @@ end = struct
       | None -> empty
       | Some pcsig_self -> parens (Core_type.pp pcsig_self)
     in
-    prefix obj_with_self (separate_map (break 1) pp_field pcsig_fields)
+    (* [soft_break]: docstrings can end with a [softline], which must then be
+       followed by a blank line, so that they don't attach to the next field. *)
+    prefix obj_with_self (separate_map (soft_break 1) pp_field pcsig_fields)
     ^/^ S.end_
 
   and pp_field

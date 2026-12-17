@@ -668,6 +668,6 @@ let attach
   match post_doc with
   | None -> t
   | Some s ->
-    group (t ^^ softest_break ^^ extra_nest (pp s))
+    group (t ^/^ extra_nest (pp s))
     ^^ if possibly_ambiguous then softline else empty
 ;;

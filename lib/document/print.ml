@@ -104,15 +104,7 @@ let whitespace buf state indent flat = function
     then (
       Buffer.add_spaces buf spaces;
       incr_col state spaces)
-    else (
-      (* A break point is never meant to introduce a blank line: if the current
-         line is already empty, the break is already taken. *)
-      let soft =
-        match soft with
-        | Hard -> Softest
-        | Soft | Softest -> soft
-      in
-      newline state soft buf)
+    else newline state soft buf
   | Line_break soft ->
     assert (not flat);
     newline state soft buf

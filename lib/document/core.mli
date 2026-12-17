@@ -91,12 +91,19 @@ val formatted_string : t -> t
     various kind of whitespaces. *)
 
 val nbsp : t
+
+(** [break n] is either [n] spaces (in flat mode), or a line break. However, it
+    never introduces a blank line, if the current line is empty it is just a
+    noop. *)
 val break : int -> t
+
+(** Like {!break}, but makes a blank line if the current line is empty (never
+    introduces more than one blank line). *)
 val soft_break : int -> t
+
 val hardline : t
 val softline : t
 val softest_line : t
-val softest_break : t (* used between docstrings. *)
 
 (** {2 Optional documents} *)
 

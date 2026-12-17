@@ -183,12 +183,11 @@ let string s =
   Token { vanishing_cond = False; value }
 ;;
 
-let break spaces = ws (Break (spaces, Hard))
+let break spaces = ws (Break (spaces, Softest))
 let soft_break spaces = ws (Break (spaces, Soft))
 let hardline = ws (Line_break Hard)
 let softline = ws (Line_break Soft)
 let softest_line = ws (Line_break Softest)
-let softest_break = ws (Break (1, Softest))
 let nbsp = ws Non_breakable
 
 let vanishing_whitespace cond = function

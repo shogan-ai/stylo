@@ -19,7 +19,6 @@ class type c =
     method c : int
 
     (** Floating, at the end *)
-
   end
 
 (* Attached to a field *)
