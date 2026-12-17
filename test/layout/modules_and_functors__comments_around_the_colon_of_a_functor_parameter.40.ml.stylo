@@ -1,27 +1,31 @@
 module F
     (X (* c *)
      : Some_module_type_with_a_long_name)
-  = struct
+  =
+struct
 end
 
 module F
     (X
      : (* c *)
        Some_module_type_with_a_long_name)
-  = struct
+  =
+struct
 end
 
 module F
     (X
      : (* a longer comment here *)
        Some_module_type_with_a_long_name)
-  = struct
+  =
+struct
 end
 
 module F
     (X : (* c *) sig
        val x : int
-     end) = struct
+     end) =
+struct
 end
 
 module type T =
@@ -42,13 +46,15 @@ module type T =
 module F
     (X : (* a longer comment here *) sig
        val x : int
-     end) = struct
+     end) =
+struct
 end
 
 module F
     (Xxxxxxxxxxxxxxxxxxxxxxxxx : sig
        val x : int
-     end) = struct
+     end) =
+struct
 end
 
 module F
@@ -61,5 +67,6 @@ end
 module F
     (X : module type of struct
        let x = 1
-     end) = struct
+     end) =
+struct
 end

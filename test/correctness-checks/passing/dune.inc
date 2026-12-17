@@ -59,6 +59,13 @@
   (action
     (ignore-stdout
       (run ../../../bin/main.exe style --idempotence-check --ast-check
+          --width 90 %{dep:comment_on_its_own_line_before_struct.ml}))))
+
+(rule
+  (alias runtest)
+  (action
+    (ignore-stdout
+      (run ../../../bin/main.exe style --idempotence-check --ast-check
           --width 90 %{dep:docstrings.ml}))))
 
 (rule
@@ -81,6 +88,20 @@
     (ignore-stdout
       (run ../../../bin/main.exe style --idempotence-check --ast-check
           --width 90 %{dep:flush_hints_idempotence_issue.mli}))))
+
+(rule
+  (alias runtest)
+  (action
+    (ignore-stdout
+      (run ../../../bin/main.exe style --idempotence-check --ast-check
+          --width 90 %{dep:long_comment_before_struct.ml}))))
+
+(rule
+  (alias runtest)
+  (action
+    (ignore-stdout
+      (run ../../../bin/main.exe style --idempotence-check --ast-check
+          --width 90 %{dep:long_comment_before_struct_after_multiline_header.ml}))))
 
 (rule
   (alias runtest)

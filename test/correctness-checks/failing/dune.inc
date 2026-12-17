@@ -77,24 +77,6 @@
       (ignore-stdout
       (ignore-stderr
         (run ../../../bin/main.exe style --idempotence-check --ast-check
-            --width 90 %{dep:long_comment_before_struct.ml}))))))
-
-(rule
-  (alias runtest)
-  (action
-    (with-accepted-exit-codes 123
-      (ignore-stdout
-      (ignore-stderr
-        (run ../../../bin/main.exe style --idempotence-check --ast-check
-            --width 90 %{dep:long_comment_before_struct_after_multiline_header.ml}))))))
-
-(rule
-  (alias runtest)
-  (action
-    (with-accepted-exit-codes 123
-      (ignore-stdout
-      (ignore-stderr
-        (run ../../../bin/main.exe style --idempotence-check --ast-check
             --width 90 %{dep:two_docstrings_between_constructors.ml}))))))
 
 (rule

@@ -6,13 +6,15 @@ end
 
 module M =
 (* This signature constraint reminds us to add unit tests when functions are added to
-   [Generic]. *) struct
+   [Generic]. *)
+struct
   let x = 1
 end
 
 module M (X : S) : S with type t = X.t =
 (* This signature constraint reminds us to add unit tests when functions are added to
-   [Generic]. *) struct
+   [Generic]. *)
+struct
   let x = 1
 end
 
@@ -21,7 +23,8 @@ end
 module M
     (X : sig
        type t
-     end) = (* short *) struct
+     end) = (* short *)
+struct
   let x = 1
 end
 
@@ -29,7 +32,8 @@ module M
     (X : sig
        type t
      end) =
-(* On its own line *) struct
+(* On its own line *)
+struct
   let x = 1
 end
 
@@ -38,13 +42,15 @@ module M
        type t
      end) : S =
 (* This signature constraint reminds us to add unit tests when functions are added to
-   [Generic]. *) struct
+   [Generic]. *)
+struct
   let x = 1
 end
 
 module M
     (X : Some_signature with type t = int)
     (Y : Another_signature with type t = string) : S =
-(* On its own line *) struct
+(* On its own line *)
+struct
   let x = 1
 end
