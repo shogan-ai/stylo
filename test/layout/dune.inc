@@ -509,6 +509,16 @@
   (action (diff %{dep:doc_comments__doc_comment_after_a_record_field.mli.stylo} %{dep:doc_comments__doc_comment_after_a_record_field.mli.out})))
 
 (rule
+  (target doc_comments__doc_comments_in_a_class_type.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:doc_comments__doc_comments_in_a_class_type.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:doc_comments__doc_comments_in_a_class_type.ml.stylo} %{dep:doc_comments__doc_comments_in_a_class_type.ml.out})))
+
+(rule
   (target docstring_placement.ml.out)
   (action
     (with-stdout-to %{target}
