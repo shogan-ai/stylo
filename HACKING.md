@@ -59,3 +59,100 @@ node's children are represented using [`Tokens.Child_node`](lib/parsing/tokens.m
 For comment's insertion purposes instead of using the input tokens, we just
 flatten / stitch back together these token lists which we retrieve from the
 (potentially rewritten) CST.
+
+## Guidelines for changing layouts
+
+### A comment can appear between any two tokens
+
+Don't join tokens with a bare `nbsp` (`a ^^ nbsp ^^ b`). It looks right as long
+as there's no comment between `a` and `b`, but when there is one:
+- the comment and the whitespace around it are inserted by the generic code in
+  [`Comments.Insert`](./lib/comments/insert.ml), which knows nothing about the
+  layout you had in mind. The comment, or what follows it, can end up in an
+  unexpected place or with the wrong indentation;
+- the output can be unstable: it changes again when formatted a second time.
+
+For instance, package types used to be printed with
+`S.lparen ^^ module_ ^^ nbsp ^^ Module_type.pp mty ^^ S.rparen`. Here is what
+happened when formatting the following, with a width of 24:
+```ocaml
+type t = (module (* some comment *) S)
+```
+`(module (* some comment *)` is 26 columns wide, so it can't fit on one line. The
+code inserting comments added a line break before the comment, but the `nbsp`
+doesn't allow one after it, so `S` was stuck to the comment:
+```ocaml
+type t =
+  (module
+  (* some comment *) S)
+```
+Now the comment isn't on the same line as `module` anymore, so the lexer doesn't
+attach it to the same token as the first time. Formatting that output again gave
+a different result:
+```ocaml
+type t =
+  (module (* some
+       comment *)
+    S)
+```
+With `Preceeding` (see below), the last version is printed right away, and
+doesn't change when formatted again.
+
+Even without comments, a `nbsp` removes a place where the line could be broken
+(see the next section).
+
+Most of the time what you want is a `group` or a `flow`, with regular breaks. If
+you do want a `nbsp`, then be explicit about what happens to comments. The
+correct way to do that is usually to go through
+[`Preceeding`](./lib/styles/janestreet/printing/preceeding.mli):
+```ocaml
+let a = Preceeding.mk a nbsp in
+fst (Preceeding.group_with (Some a) b)
+```
+Here the `nbsp` is only used when there are no comments. Otherwise they are
+printed right after `a`, and are separated from `b` by `after_comments` (by
+default `break 1`). When `b` has its own printing function, pass it the
+`Preceeding.t` (most of them take a `?preceeding` argument) rather than calling
+`group_with` yourself.
+
+Similarly, closing delimiters and separators which stick to what precedes them
+should go through `hugging`.
+
+### Every long construct needs somewhere to break
+
+Before removing a break, or replacing it with a `nbsp`, check what the construct
+looks like when it doesn't fit on the line.
+
+### Use groups first
+
+Breaks that should change together go in the same group, the others get their
+own. Only use flatness trackers, vanishing whitespace or `hardline` if the layout
+can't be expressed with nested groups. Don't inspect or rewrite a document after
+building it.
+
+### Fix problems where they come from
+
+A layout issue in one construct belongs in
+[`print.ml`](./lib/styles/janestreet/printing/print.ml). Only change the lexer,
+the insertion of comments or the document printer if the new rule holds for every
+construct, and not just for a specific list of tokens.
+
+### The output is also an input
+
+A comment must be attached to the same token when the output is formatted again.
+If you change where newlines or blank lines go around comments, check that the
+lexer agrees.
+
+### Test what's around the layout too
+
+Besides the layout itself, test:
+- a comment in each gap between two tokens: a short one, one that doesn't fit on
+  the line, and one on its own line;
+- widths just below, at, and just above the limit;
+- the construct after tokens such as `[`, `::` or `(`.
+
+Add these tests to `test/layout` in a commit before the change, so that its diff
+shows the effect of the change. If you can't fix an instability or an AST change,
+add a minimal example to `test/correctness-checks/failing`.
+
+Keep one layout change per commit.
