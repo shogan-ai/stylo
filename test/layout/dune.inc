@@ -809,6 +809,16 @@
   (action (diff %{dep:jst_comment_kinds.mli.stylo} %{dep:jst_comment_kinds.mli.out})))
 
 (rule
+  (target let_after_tokens_that_can_break.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:let_after_tokens_that_can_break.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:let_after_tokens_that_can_break.ml.stylo} %{dep:let_after_tokens_that_can_break.ml.out})))
+
+(rule
   (target lexer_directives.ml.out)
   (action
     (with-stdout-to %{target}
