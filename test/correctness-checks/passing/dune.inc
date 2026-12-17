@@ -136,6 +136,20 @@
   (action
     (ignore-stdout
       (run ../../../bin/main.exe style --idempotence-check --ast-check
+          --width 90 %{dep:start_of_file_blank_lines_docstring_comment.ml}))))
+
+(rule
+  (alias runtest)
+  (action
+    (ignore-stdout
+      (run ../../../bin/main.exe style --idempotence-check --ast-check
+          --width 90 %{dep:start_of_file_newline_docstring_comment.ml}))))
+
+(rule
+  (alias runtest)
+  (action
+    (ignore-stdout
+      (run ../../../bin/main.exe style --idempotence-check --ast-check
           --width 14 %{dep:string_split.14.ml}))))
 
 (rule

@@ -1411,10 +1411,14 @@ and skip_hash_bang = parse
   let previous_token = ref None
 
   (* For attachment purposes, a comment on the line after [struct] or [sig] is
-     treated as if it followed a blank line. *)
+     treated as if it followed a line break.
+
+     Also, we consider that being the first thing in the file is similar to
+     following a blank line. *)
   let lines_init_state = function
+    | None (* start of the file *) -> BlankLine
     | Some (STRUCT | SIG) -> NewLine
-    | _ -> NoLine
+    | Some _ -> NoLine
 
   let token_updating_indexed_list lexbuf =
     let post_pos = lexeme_end_p lexbuf in
@@ -1424,17 +1428,12 @@ and skip_hash_bang = parse
     let rec loop ?(real_lines = NoLine) lines_for_comments lines_for_docstrings
         docs sc_opt lexbuf =
       let next_lines = function
-        | NoLine ->
-          if !previous_token = None
-          then BlankLine (* at the start of the file \n = a blank line *)
-          else NewLine
-        | NewLine -> BlankLine
-        | BlankLine -> BlankLine
+        | NoLine -> NewLine
+        | NewLine | BlankLine -> BlankLine
       in
       let tok = token_with_comments lexbuf in
       match tok with
       | COMMENT (s, loc, id) ->
-          previous_token := Some tok;
           Line_indent.new_info lines_for_comments loc.loc_start;
           add_comment (s, loc);
           let sc =
@@ -1461,7 +1460,6 @@ and skip_hash_bang = parse
           loop ~real_lines lines_for_comments' lines_for_docstrings' docs sc_opt
             lexbuf
       | DOCSTRING doc ->
-          previous_token := Some tok;
           let doc_loc = Docstrings.docstring_loc doc in
           Line_indent.new_info lines_for_comments doc_loc.loc_start;
           Docstrings.register doc;
