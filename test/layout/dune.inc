@@ -869,6 +869,16 @@
   (action (diff %{dep:modules_and_functors__comments_around_the_colon_of_a_functor_parameter.40.ml.stylo} %{dep:modules_and_functors__comments_around_the_colon_of_a_functor_parameter.40.ml.out})))
 
 (rule
+  (target modules_and_functors__comments_around_the_struct_argument_of_a_functor.60.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 60 %{dep:modules_and_functors__comments_around_the_struct_argument_of_a_functor.60.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:modules_and_functors__comments_around_the_struct_argument_of_a_functor.60.ml.stylo} %{dep:modules_and_functors__comments_around_the_struct_argument_of_a_functor.60.ml.out})))
+
+(rule
   (target modules_and_functors__comments_between_equals_and_struct.ml.out)
   (action
     (with-stdout-to %{target}
