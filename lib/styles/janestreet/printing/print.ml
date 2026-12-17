@@ -2947,11 +2947,9 @@ end = struct
     let field, _ =
       Preceeding.group_with
         preceeding
-        (group
-           ((* Attributes on a line of their own line up with the field name. *)
-            group
-              (fld_name_colon ^/^ nest 2 typ_and_modalities)
-            ^?^ Attribute.pp_list pld_attributes))
+        (Attribute.attach
+           ~attrs:pld_attributes
+           (group (fld_name_colon ^/^ nest 2 typ_and_modalities)))
     in
     (* A docstring that doesn't fit after the field lines up with the [;]. *)
     group (field ^?^ optional Doc.pp pld_doc)
