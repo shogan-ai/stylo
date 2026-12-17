@@ -41,15 +41,6 @@
       (ignore-stdout
       (ignore-stderr
         (run ../../../bin/main.exe style --idempotence-check --ast-check
-            --width 90 %{dep:comment_between_functor_and_struct.ml}))))))
-
-(rule
-  (alias runtest)
-  (action
-    (with-accepted-exit-codes 123
-      (ignore-stdout
-      (ignore-stderr
-        (run ../../../bin/main.exe style --idempotence-check --ast-check
             --width 90 %{dep:comment_then_unattached_docstring.ml}))))))
 
 (rule

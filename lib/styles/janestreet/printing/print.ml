@@ -4296,9 +4296,13 @@ end = struct
       when pmod_attributes = No_attributes ->
       let struct_, main, end_ = Structure.pp_parts attrs str in
       let end_ = Attribute.attach end_ ~attrs:attrs2 in
+      let functor_ = Preceeding.mk ~indent:0 (pp m1) nbsp in
+      let start, _ =
+        Preceeding.group_with (Some functor_) (group (S.lparen ^^ struct_))
+      in
       Three_parts
         { equal_or_colon
-        ; start = nest 2 (pp m1 ^^ nbsp ^^ S.lparen ^^ struct_)
+        ; start = nest 2 start
         ; main = nest 2 main
         ; stop = nest 2 (end_ ^^ hugging S.rparen)
         }

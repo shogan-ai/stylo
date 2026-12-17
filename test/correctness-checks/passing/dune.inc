@@ -59,6 +59,13 @@
   (action
     (ignore-stdout
       (run ../../../bin/main.exe style --idempotence-check --ast-check
+          --width 90 %{dep:comment_between_functor_and_struct.ml}))))
+
+(rule
+  (alias runtest)
+  (action
+    (ignore-stdout
+      (run ../../../bin/main.exe style --idempotence-check --ast-check
           --width 90 %{dep:comment_on_its_own_line_before_struct.ml}))))
 
 (rule
