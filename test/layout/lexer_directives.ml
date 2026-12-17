@@ -1,3 +1,4 @@
+#1 "lexer_directives.ml"
 module M = struct
   let x = i $ foo
 

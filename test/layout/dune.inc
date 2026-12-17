@@ -59,6 +59,26 @@
   (action (diff %{dep:attributes__record_fields_attribute_that_doesnt_fit.ml.stylo} %{dep:attributes__record_fields_attribute_that_doesnt_fit.ml.out})))
 
 (rule
+  (target blank_lines__blank_line_before_comments_at_the_start_of_an_interface.mli.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:blank_lines__blank_line_before_comments_at_the_start_of_an_interface.mli}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:blank_lines__blank_line_before_comments_at_the_start_of_an_interface.mli.stylo} %{dep:blank_lines__blank_line_before_comments_at_the_start_of_an_interface.mli.out})))
+
+(rule
+  (target blank_lines__blank_lines_before_a_directive_at_the_start_of_a_file.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:blank_lines__blank_lines_before_a_directive_at_the_start_of_a_file.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:blank_lines__blank_lines_before_a_directive_at_the_start_of_a_file.ml.stylo} %{dep:blank_lines__blank_lines_before_a_directive_at_the_start_of_a_file.ml.out})))
+
+(rule
   (target blank_lines__comment_at_the_start_of_a_struct.ml.out)
   (action
     (with-stdout-to %{target}
