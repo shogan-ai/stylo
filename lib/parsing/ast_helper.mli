@@ -123,8 +123,8 @@ module Typ : sig
     -> string
     -> jkind_annotation option
     -> core_type
-       (* val arrow: ?loc:loc -> ?attrs:attrs -> tokens:Tokens.seq -> arg_label
-          -> core_type -> modes -> core_type -> modes -> core_type *)
+    (* val arrow: ?loc:loc -> ?attrs:attrs -> tokens:Tokens.seq -> arg_label ->
+       core_type -> modes -> core_type -> modes -> core_type *)
 
   val tuple
     :  ?loc:loc
@@ -190,8 +190,8 @@ module Typ : sig
     -> bound_ty_var list
     -> core_type
     -> core_type
-       (* val package: ?loc:loc -> ?attrs:attrs -> tokens:Tokens.seq -> lid ->
-          (lid * core_type) list -> core_type *)
+    (* val package: ?loc:loc -> ?attrs:attrs -> tokens:Tokens.seq -> lid -> (lid
+       * core_type) list -> core_type *)
 
   val open_
     :  ?loc:loc
@@ -982,8 +982,8 @@ module Mod : sig
     -> tokens:Tokens.seq
     -> extension
     -> module_expr
-       (* val instance: ?loc:loc -> ?attrs:attrs -> module_instance ->
-          module_expr *)
+    (* val instance: ?loc:loc -> ?attrs:attrs -> module_instance -> module_expr
+       *)
 end
 
 (** Signature items *)
@@ -1219,17 +1219,16 @@ module Ctf : sig
     -> ?docs:docs
     -> class_type_field_desc
     -> class_type_field
-       (* val attr: class_type_field -> attribute -> class_type_field
+    (* val attr: class_type_field -> attribute -> class_type_field
 
-          val inherit_: ?loc:loc -> ?attrs:attrs -> class_type ->
-          class_type_field val val_: ?loc:loc -> ?attrs:attrs -> str ->
-          mutable_flag -> virtual_flag -> core_type -> class_type_field val
-          method_: ?loc:loc -> ?attrs:attrs -> str -> private_flag ->
-          virtual_flag -> core_type -> class_type_field val constraint_:
-          ?loc:loc -> ?attrs:attrs -> core_type -> core_type -> class_type_field
-          val extension: ?loc:loc -> ?attrs:attrs -> extension ->
-          class_type_field val attribute: ?loc:loc -> attribute ->
-          class_type_field *)
+       val inherit_: ?loc:loc -> ?attrs:attrs -> class_type -> class_type_field
+       val val_: ?loc:loc -> ?attrs:attrs -> str -> mutable_flag -> virtual_flag
+       -> core_type -> class_type_field val method_: ?loc:loc -> ?attrs:attrs ->
+       str -> private_flag -> virtual_flag -> core_type -> class_type_field val
+       constraint_: ?loc:loc -> ?attrs:attrs -> core_type -> core_type ->
+       class_type_field val extension: ?loc:loc -> ?attrs:attrs -> extension ->
+       class_type_field val attribute: ?loc:loc -> attribute -> class_type_field
+       *)
 
   val text : text -> class_type_field list
 end

@@ -140,63 +140,49 @@ type state =
        (** [true] if the the next leaf is a [Comments_flushing_hint fh] which
            pulls comments that would otherwise be attached to the token
            preceeding it. *)
-  ; pending_nests : (int * Doc.Condition.t) list
-       (** When [at_end_of_a_group], the [Nest]s (innermost first) entered since
-           the start of the rightmost branch of the outermost such group. Empty
+  ; pending_nest : (int * Doc.Condition.t) option
+       (** When [at_end_of_a_group], the outermost [Nest] entered since the
+           start of the rightmost branch of the outermost such group. [None]
            otherwise. *)
-  ; delayed_nests : (int * Doc.Condition.t) list
-       (** [pending_nests] at the last token. Comments attached to that token
+  ; delayed_nest : (int * Doc.Condition.t) option
+       (** [pending_nest] at the last token. Comments attached to that token
            whose insertion was delayed until we left some groups get wrapped in
-           the outermost of these nests (cf [wrap_in_nests]). *)
+           this nest (cf [wrap_in_nest]). *)
   }
 
 let init_state =
   { space_handling = Nothing_special
   ; at_end_of_a_group = false
   ; next_is_pulling_flush_hint = false
-  ; pending_nests = []
-  ; delayed_nests = []
+  ; pending_nest = None
+  ; delayed_nest = None
   }
 ;;
 
 (* Entering a nest doesn't stop comments attached at the end of a group from
    being delayed until we leave the group: inserting them inside it would
    prevent it from being flat (cf [attach_before_comments]). We remember the
-   nest instead. *)
+   outermost such nest instead. *)
 let under_nest i vanish st =
-  if st.at_end_of_a_group
-  then { st with pending_nests = (i, vanish) :: st.pending_nests }
+  if st.at_end_of_a_group && Option.is_none st.pending_nest
+  then { st with pending_nest = Some (i, vanish) }
   else st
 ;;
 
 let exit_nest prev st =
   { st with
     at_end_of_a_group = prev.at_end_of_a_group
-  ; pending_nests = prev.pending_nests
+  ; pending_nest = prev.pending_nest
   }
 ;;
 
-(* The comment goes at the indentation of the item it follows (e.g. two past a
-   [;] or [|]) rather than at the indentation of the token it is attached to: we
-   keep the nests from the outermost one marked as indenting an item (cf
-   [Doc.Condition.mark_item]), or else just the outermost one. *)
-let wrap_in_nests nests doc =
-  let outermost_first = List.rev nests in
-  (* [outermost_first] up to and including its first marked nest. *)
-  let rec up_to_marked acc = function
-    | [] -> None
-    | ((_, vanish) as n) :: rest ->
-      if Doc.Condition.is_item_marked vanish
-      then Some (n :: acc)
-      else up_to_marked (n :: acc) rest
-  in
-  let kept =
-    match up_to_marked [] outermost_first, outermost_first with
-    | Some kept, _ -> kept
-    | None, [] -> []
-    | None, outermost :: _ -> [ outermost ]
-  in
-  List.fold_left (fun doc (i, vanish) -> Doc.nest ~vanish i doc) doc kept
+(* The comment is indented like a continuation line of what it was delayed past:
+   by the outermost nest inside it. E.g. after a record field, the nest after
+   its [;], so that the comment lines up with the field. *)
+let wrap_in_nest nest doc =
+  match nest with
+  | None -> doc
+  | Some (i, vanish) -> Doc.nest ~vanish i doc
 ;;
 
 let no_space st = { st with space_handling = Nothing_special }
@@ -270,7 +256,7 @@ let attach_before_comments ~render_comment state tokens doc =
           (Doc.empty, false, false)
           to_append
       in
-      let doc = Doc.(doc ^^ wrap_in_nests state.delayed_nests cmts) in
+      let doc = Doc.(doc ^^ wrap_in_nest state.delayed_nest cmts) in
       if not actually_inserted
       then tokens, doc, state
       else
@@ -280,7 +266,9 @@ let attach_before_comments ~render_comment state tokens doc =
           Insert_before_leaf
             (if last_blank_after then blank_line else Doc.break 1)
         in
-        tokens, Doc.group doc, { state with space_handling; delayed_nests = [] }
+        ( tokens
+        , Doc.group doc
+        , { state with space_handling; delayed_nest = None } )
 ;;
 
 let insert_space_if_required ?(inserting_comment = false) state doc =
@@ -359,7 +347,7 @@ let rec walk_both ~render_comment state seq doc =
          first.pos.pos_lnum (first.pos.pos_cnum - first.pos.pos_bol)
          Document.pp_pseudo p; *)
       let doc = insert_space_if_required state doc in
-      let state = { state with delayed_nests = state.pending_nests } in
+      let state = { state with delayed_nest = state.pending_nest } in
       attach_before_comments ~render_comment (saw_leaf state) rest doc
 
     (* Whitespace: don't consume token *)
@@ -396,7 +384,7 @@ let rec walk_both ~render_comment state seq doc =
       (* Comments attached to the token before a docstring may be delayed past
          the docstring (and are then laid out like comments after it): they
          don't keep that token's indentation. *)
-      seq, doc, { state with delayed_nests = [] }
+      seq, doc, { state with delayed_nest = None }
     | T.Comment c, Doc.Token _ when explicitely_inserted c ->
       walk_both ~render_comment state rest doc
 
@@ -461,7 +449,7 @@ let rec walk_both ~render_comment state seq doc =
           { state with
             at_end_of_a_group = false
           ; next_is_pulling_flush_hint
-          ; pending_nests = []
+          ; pending_nest = None
           }
           seq
           left
@@ -472,7 +460,7 @@ let rec walk_both ~render_comment state seq doc =
           { mid_state with
             at_end_of_a_group = state.at_end_of_a_group
           ; next_is_pulling_flush_hint = state.next_is_pulling_flush_hint
-          ; pending_nests = state.pending_nests
+          ; pending_nest = state.pending_nest
           }
           restl
           right
@@ -507,8 +495,8 @@ and traverse_group ~render_comment tokens state margin flatness grouped_doc =
              Next_before_leaf_is_blank_line
            | _ -> Nothing_special)
       ; at_end_of_a_group = true
-      ; pending_nests =
-          (if state.at_end_of_a_group then state.pending_nests else [])
+      ; pending_nest =
+          (if state.at_end_of_a_group then state.pending_nest else None)
       }
       tokens
       grouped_doc
@@ -516,7 +504,7 @@ and traverse_group ~render_comment tokens state margin flatness grouped_doc =
   let return_state =
     { state' with
       at_end_of_a_group = state.at_end_of_a_group
-    ; pending_nests = state.pending_nests
+    ; pending_nest = state.pending_nest
     }
   in
   let doc =

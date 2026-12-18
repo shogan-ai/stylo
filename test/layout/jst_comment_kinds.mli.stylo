@@ -5,7 +5,7 @@
 
 module Nest : sig
   val foo : int
-      (*= There are also
+    (*= There are also
  verbatim
           comments *)
 end

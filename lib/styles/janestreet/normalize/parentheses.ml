@@ -58,12 +58,12 @@ module Level : sig
   val mandatory : level (* always needs parens *)
 
   val free : level
-      (* unconstrained tail position: let body, match/try scrutinee, arrow
-         codomain *)
+    (* unconstrained tail position: let body, match/try scrutinee, arrow
+       codomain *)
 
   val below_semi : level
-      (* below_SEMI: dangling-construct cap, bare-arg constructor prec,
-         or-pattern / arrow-domain threshold *)
+    (* below_SEMI: dangling-construct cap, bare-arg constructor prec, or-pattern
+       / arrow-domain threshold *)
 
   val comma : level (* COMMA: pattern/type tuple outward prec *)
   val tuple_elt : level (* tuple-element threshold, one tighter than [comma] *)
@@ -71,25 +71,25 @@ module Level : sig
   val cons : level (* COLONCOLON outward prec *)
 
   val cons_head : level
-      (* COLONCOLON head threshold, stricter than [cons] (right-assoc) *)
+    (* COLONCOLON head threshold, stricter than [cons] (right-assoc) *)
 
   val unary_sign : level (* prec_unary_minus / prec_unary_plus *)
 
   val attributed : level
-      (* node carries [@attr]; forced here regardless of shape *)
+    (* node carries [@attr]; forced here regardless of shape *)
 
   val apply : level
-      (* application / method-send / prefix-keyword outward prec *)
+    (* application / method-send / prefix-keyword outward prec *)
 
   val apply_arg : level
-      (* threshold required of an application / constructor / prefix-keyword
-         argument *)
+    (* threshold required of an application / constructor / prefix-keyword
+       argument *)
 
   val field_access : level (* '.'-style access outward prec *)
 
   val lazy_arg : level
-      (* [lazy] / [exception] pattern argument threshold (same int as
-         [field_access], unrelated) *)
+    (* [lazy] / [exception] pattern argument threshold (same int as
+       [field_access], unrelated) *)
 
   val prefix_op : level (* unary prefix operator outward prec *)
   val atom : level (* self-delimited leaves *)
@@ -103,12 +103,12 @@ module Level : sig
   val or_op : level * level (* OR / BARBAR *)
 
   val assign_op : level * level
-      (* LESSMINUS / COLONEQUAL, approximated as one group *)
+    (* LESSMINUS / COLONEQUAL, approximated as one group *)
 
   val mul_op : level * level (* PERCENT / INFIXOP3 / MOD / STAR *)
 
   val plus_op : level * level
-      (* INFIXOP2 / PLUS / MINUS / PLUSDOT / MINUSDOT / PLUSEQ *)
+    (* INFIXOP2 / PLUS / MINUS / PLUSDOT / MINUSDOT / PLUSEQ *)
 
   val at_op : level * level (* AT / ATAT / INFIXOP1 *)
   val equal_op : level * level (* INFIXOP0 / EQUAL / LESS / GREATER *)
