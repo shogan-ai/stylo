@@ -209,6 +209,16 @@
   (action (diff %{dep:comment_and_case.14.ml.stylo} %{dep:comment_and_case.14.ml.out})))
 
 (rule
+  (target comments__comment_after_a_constructor.ml.out)
+  (action
+    (with-stdout-to %{target}
+      (run %{project_root}/bin/main.exe style --idempotence-check --width 90 %{dep:comments__comment_after_a_constructor.ml}))))
+
+(rule
+  (alias runtest)
+  (action (diff %{dep:comments__comment_after_a_constructor.ml.stylo} %{dep:comments__comment_after_a_constructor.ml.out})))
+
+(rule
   (target comments__comment_after_a_floating_attribute.ml.out)
   (action
     (with-stdout-to %{target}
